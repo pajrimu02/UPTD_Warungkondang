@@ -4,6 +4,8 @@
 
 @section('content')
 
+    <x-tombol-kembali :href="route('admin.profil')" />
+
     <div class="flex items-center justify-between gap-3 flex-wrap mb-6">
         <div>
             <h1 class="text-2xl font-semibold text-[#1B4332]">Edit Profil Administrator</h1>

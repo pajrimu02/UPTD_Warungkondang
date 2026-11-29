@@ -31,6 +31,7 @@ use App\Http\Controllers\Admin\ProfilAdminController;
 
 use App\Http\Controllers\Ketua\DashboardController as KetuaDashboardController;
 use App\Http\Controllers\Ketua\SuratController as KetuaSuratController;
+use App\Http\Controllers\Ketua\ProfilKetuaController;
 
 // PUBLIK
 Route::get('/gabung/{kode}', [UndanganController::class, 'show'])
@@ -185,6 +186,11 @@ Route::middleware(['auth', 'role:ketua,kepala'])->prefix('ketua')->name('ketua.'
         ->whereIn('jenis', ['solar', 'pupuk', 'poktan'])->whereNumber('id')->name('surat.scan');
     Route::delete('/surat/{jenis}/{id}/scan', [KetuaSuratController::class, 'hapusScan'])
         ->whereIn('jenis', ['solar', 'pupuk', 'poktan'])->whereNumber('id')->name('surat.hapus-scan');
+    // Profil Ketua / Kepala UPTD
+    Route::get('/profil', [ProfilKetuaController::class, 'index'])->name('profil');
+    Route::get('/profil/edit', [ProfilKetuaController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilKetuaController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfilKetuaController::class, 'updatePassword'])->name('profil.password');
 });
 
 require __DIR__.'/auth.php';

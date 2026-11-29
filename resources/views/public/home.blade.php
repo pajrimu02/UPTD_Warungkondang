@@ -66,11 +66,11 @@
         } elseif (auth()->user()->role === 'admin') {
             $ctaUrl = route('admin.dashboard');
             $ctaLabel = 'Buka Dashboard Admin';
-        } elseif (auth()->user()->role === 'kasubbag') {
-            $ctaUrl = route('kasubbag.dashboard');
-            $ctaLabel = 'Buka Dashboard Kasubbag';
+        } elseif (in_array(auth()->user()->role, ['ketua', 'kasubbag'], true)) {
+            $ctaUrl = route('ketua.dashboard');
+            $ctaLabel = 'Buka Dashboard Ketua';
         } elseif (auth()->user()->role === 'kepala') {
-            $ctaUrl = route('kepala.dashboard');
+            $ctaUrl = route('ketua.dashboard');
             $ctaLabel = 'Buka Dashboard Kepala UPTD';
         } else {
             $ctaUrl = route('user.dashboard');
