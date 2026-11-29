@@ -39,8 +39,12 @@
 {{-- ================= TOPBAR MOBILE ================= --}}
 <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E1DCC9]">
     <div class="flex items-center justify-between px-4 h-16">
-        <a href="{{ route('user.dashboard') }}" class="flex items-center" aria-label="Dashboard">
-            <img src="{{ asset('storage/logo/logo_uptd.png') }}" alt="Logo UPTD Pertanian Warungkondang" class="h-9 w-auto object-contain">
+        <a href="{{ route('user.dashboard') }}" class="flex items-center gap-2.5 min-w-0" aria-label="Dashboard">
+            <img src="{{ asset('storage/logo/logo_uptd.png') }}" alt="Logo UPTD Pertanian Warungkondang" class="h-9 w-auto shrink-0 object-contain">
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-[#1B4332] leading-tight truncate">UPTD Pertanian</p>
+                <p class="text-[11px] text-[#5C6B62] truncate">Warungkondang</p>
+            </div>
         </a>
 
         <div class="relative">
@@ -50,7 +54,7 @@
             </button>
 
             <div id="akun-menu" class="hidden absolute right-0 top-12 w-64 bg-white border border-[#E1DCC9] rounded-2xl shadow-xl shadow-black/10 overflow-hidden">
-                <div class="px-4 py-3.5 bg-[#EAF2EC]">
+                <div class="px-4 py-3.5 bg-[#EAF2EC] select-none">
                     <p class="text-sm font-semibold text-[#14231C] truncate">{{ $user->name }}</p>
                     <p class="text-xs text-[#5C6B62] truncate">{{ $namaPoktan ?? 'Petani' }}</p>
                 </div>
@@ -73,25 +77,18 @@
 {{-- ================= SIDEBAR (DESKTOP) ================= --}}
 <aside class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-[#E1DCC9] flex-col">
 
+    {{-- Logo + Nama UPTD --}}
     <div class="h-20 shrink-0 flex items-center px-6 border-b border-[#E1DCC9]">
-        <a href="{{ route('user.dashboard') }}" class="flex items-center min-w-0" aria-label="Dashboard">
-            <img src="{{ asset('storage/logo/logo_uptd.png') }}" alt="Logo UPTD Pertanian Warungkondang" class="h-11 w-auto max-w-[190px] object-contain">
+        <a href="{{ route('user.dashboard') }}" class="flex items-center gap-3 min-w-0" aria-label="Dashboard">
+            <img src="{{ asset('storage/logo/logo_uptd.png') }}" alt="Logo UPTD Pertanian Warungkondang" class="h-10 w-auto shrink-0 object-contain">
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-[#1B4332] leading-tight truncate">UPTD Pertanian</p>
+                <p class="text-xs text-[#5C6B62] truncate">Warungkondang</p>
+            </div>
         </a>
     </div>
 
-    <div class="px-5 pt-5">
-        <div class="flex items-center gap-3 bg-[#EAF2EC] rounded-2xl p-3.5">
-            <span class="w-11 h-11 shrink-0 rounded-full bg-[#1B4332] text-white flex items-center justify-center text-sm font-semibold ring-2 ring-[#C9A227]">
-                {{ $inisial }}
-            </span>
-            <div class="min-w-0">
-                <p class="text-sm font-semibold text-[#14231C] truncate">{{ $user->name }}</p>
-                <p class="text-xs text-[#5C6B62] truncate">{{ $namaPoktan ?? 'Petani' }}</p>
-            </div>
-        </div>
-    </div>
-
-    <nav class="flex-1 overflow-y-auto px-5 py-5" aria-label="Menu utama">
+    <nav class="flex-1 overflow-y-auto px-5 py-6" aria-label="Menu utama">
         <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-widest text-[#8C9086]">Menu</p>
         <ul class="space-y-1">
             @foreach ($menu as [$label, $singkat, $icon, $iconAktif, $url, $pola])
@@ -100,7 +97,7 @@
                     <a href="{{ $url }}" @if ($aktif) aria-current="page" @endif
                        class="group flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition
                               {{ $aktif ? 'bg-[#1B4332] text-white shadow-md shadow-[#1B4332]/20' : 'text-[#5C6B62] hover:bg-[#F5F3EC] hover:text-[#1B4332]' }}">
-                        <i class="bi {{ $icon }} text-lg {{ $aktif ? 'text-[#E9C85A]' : 'text-[#8C9086] group-hover:text-[#2D6A4F]' }}"></i>
+                        <i class="bi {{ $aktif ? $iconAktif : $icon }} text-lg {{ $aktif ? 'text-[#E9C85A]' : 'text-[#8C9086] group-hover:text-[#2D6A4F]' }}"></i>
                         <span>{{ $label }}</span>
                         @if ($aktif)
                             <span class="ml-auto w-1.5 h-1.5 rounded-full bg-[#E9C85A]"></span>
@@ -139,12 +136,20 @@
     {{-- Topbar desktop --}}
     <header class="hidden lg:flex items-center justify-between h-20 px-10 border-b border-[#E1DCC9] bg-[#F5F3EC]/90 backdrop-blur sticky top-0 z-20">
         <div>
-            <p class="text-xs text-[#8C9086]">Selamat datang,</p>
-            <p class="text-sm font-semibold text-[#14231C]">{{ $user->name }}</p>
+            <p class="text-xs text-[#5C6B62]">Portal Layanan Petani</p>
+            <h2 class="font-semibold text-[#1B4332]">UPTD Pertanian Warungkondang</h2>
         </div>
-        <span class="inline-flex items-center gap-2 text-xs text-[#5C6B62] bg-white border border-[#E1DCC9] rounded-full px-3.5 py-1.5">
-            <i class="bi bi-calendar3 text-[#2D6A4F]"></i> {{ now()->translatedFormat('l, d F Y') }}
-        </span>
+
+        {{-- Profil User Statis di Kanan (Tidak Bisa Diklik) --}}
+        <div class="flex items-center gap-3 select-none pointer-events-none">
+            <div class="text-right">
+                <p class="text-sm font-semibold text-[#14231C]">{{ $user->name }}</p>
+                <p class="text-xs text-[#5C6B62]">{{ $namaPoktan ?? 'Petani' }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-[#1B4332] text-white flex items-center justify-center text-sm font-semibold ring-2 ring-[#C9A227]">
+                {{ $inisial }}
+            </div>
+        </div>
     </header>
 
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8">
@@ -163,6 +168,7 @@
                 <span>{{ session('error') }}</span>
             </div>
         @endif
+
         @php
             $kodeUndangan = session('kode_undangan');
             $undangan = ($kodeUndangan && $user->role === 'user' && ! request()->routeIs('user.poktan.gabung*'))
@@ -188,7 +194,7 @@
                 </div>
             </div>
         @endif
-        
+
         @yield('content')
     </main>
 
@@ -234,8 +240,6 @@
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
     })();
 </script>
-
- 
 
 </body>
 </html>
