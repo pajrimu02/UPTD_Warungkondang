@@ -72,11 +72,40 @@
     @endif
 
     @if ($s->spk_skor !== null)
-        <div class="flex items-center gap-3 rounded-2xl border px-5 py-4 mb-6 {{ $spkColor }}">
-            <i class="bi bi-cpu text-xl"></i>
-            <div>
-                <p class="font-medium">Rekomendasi SPK: {{ $spkText }}</p>
-                <p class="text-sm opacity-80">Skor {{ $s->spk_skor }}/100 (kelengkapan dokumen dan riwayat pengajuan). Keputusan akhir di tangan admin.</p>
+        @php $rincianSpk = $s->rincianSpk(); @endphp
+        <div class="rounded-2xl border px-5 py-4 mb-6 {{ $spkColor }}">
+            <div class="flex items-start gap-3">
+                <i class="bi bi-cpu text-xl mt-0.5"></i>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <p class="font-semibold">Rekomendasi SPK (SAW): {{ $spkText }}</p>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/70 border border-current/20">
+                            Skor {{ $s->spk_skor }}/100
+                        </span>
+                    </div>
+
+                    @if (! empty($rincianSpk['alasan']))
+                        <ul class="mt-2 space-y-1 text-sm list-disc ml-5">
+                            @foreach ($rincianSpk['alasan'] as $poin)
+                                <li>{{ $poin }}</li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="text-sm mt-1 opacity-90">Seluruh kriteria administrasi, kapasitas mesin, dan kepatuhan kuota terpenuhi.</p>
+                    @endif
+
+                    <details class="mt-3 text-xs">
+                        <summary class="cursor-pointer font-medium opacity-85 hover:opacity-100">Lihat rincian nilai kriteria SAW (C1–C4)</summary>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+                            @foreach ($rincianSpk['kriteria'] as $k)
+                                <div class="bg-white/75 rounded-lg px-2.5 py-1.5 border border-current/15">
+                                    <p class="opacity-75">{{ $k['kode'] }} · {{ $k['nama'] }}</p>
+                                    <p class="font-semibold text-sm">{{ $k['nilai'] }} / 100</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    </details>
+                </div>
             </div>
         </div>
     @endif

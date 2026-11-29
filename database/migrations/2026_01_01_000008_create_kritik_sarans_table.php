@@ -7,14 +7,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('kritik_sarans', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // wajib login (sesuai keputusan terbaru)
-            $table->enum('kategori', ['surat', 'pupuk_solar', 'lainnya']);
-            $table->text('isi');
-            $table->enum('status', ['baru', 'ditanggapi'])->default('baru');
-            $table->text('tanggapan_admin')->nullable();
-            $table->timestamps();
+        Schema::create('kritik_sarans', function (Blueprint $table) {$table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();$table->string('nama_pengirim', 120);
+            $table->string('email_pengirim', 120)->nullable();$table->enum('kategori', ['poktan', 'surat', 'pupuk_solar', 'lainnya'])->default('lainnya');
+            $table->unsignedTinyInteger('rating')->default(5); // 1 - 5 bintang$table->text('isi');
+            $table->enum('status', ['baru', 'ditanggapi'])->default('baru');$table->text('tanggapan_admin')->nullable();
+            $table->timestamp('ditanggapi_pada')->nullable();$table->timestamps();
         });
     }
 

@@ -90,6 +90,13 @@ class SuratSolarController extends Controller
 
         $validated['user_id'] = $request->user()->id;
         $validated['poktan_id'] = $poktan?->id;
+
+        $spk = SuratSolar::hitungSkorKelayakan(
+            $request->user()->id,
+            [$validated['file_ktp'], $validated['file_sku'], $validated['file_foto_mesin']],
+            $validated
+        );
+
         $validated['spk_skor'] = $spk['skor'];
         $validated['spk_label'] = $spk['label'];
         $validated['status'] = 'diajukan';
@@ -135,10 +142,16 @@ class SuratSolarController extends Controller
         ]);
 
         $baru->poktan_id = $request->user()->poktanDisetujui()?->id;
+
+        $spk = SuratSolar::hitungSkorKelayakan(
+            $request->user()->id,
+            [$terakhir->file_ktp, $terakhir->file_sku, $terakhir->file_foto_mesin],
+            $baru->toArray()
+        );
+
         $baru->status = 'diajukan';
         $baru->spk_skor = $spk['skor'];
         $baru->spk_label = $spk['label'];
-        $baru->save();
 
         return redirect()->route('user.surat-solar.index')
             ->with('status', 'Pengajuan musim ini berhasil dikirim menggunakan data permohonan sebelumnya.');

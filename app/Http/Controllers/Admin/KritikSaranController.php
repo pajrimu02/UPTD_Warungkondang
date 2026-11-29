@@ -44,8 +44,9 @@ class KritikSaranController extends Controller
         ]);
 
         $kritikSaran->update([
-            'tanggapan_admin' => $validated['tanggapan_admin'],
-            'status' => 'ditanggapi',
+            'tanggapan_admin' => $request->tanggapan_admin,
+            'status'          => 'ditanggapi',
+            'ditanggapi_pada' => now(),
         ]);
 
         return redirect()

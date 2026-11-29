@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\EdukasiController;
 use App\Http\Controllers\Public\GaleriController;
 use App\Http\Controllers\Public\FaqController;
 use App\Http\Controllers\Public\KritikSaranController;
+use App\Http\Controllers\Public\KritikSaranController as PublicKritikSaranController;
 use App\Http\Controllers\Public\UndanganController;
 
 use App\Http\Controllers\User\DashboardController;
@@ -51,6 +52,16 @@ Route::prefix('galeri')->name('galeri.')->group(function () {
     Route::get('/video', [GaleriController::class, 'video'])->name('video');
 });
 Route::get('/kritik-saran', [KritikSaranController::class, 'index'])->name('kritiksaran.publik');
+Route::get('/kritik-saran', [PublicKritikSaranController::class, 'index'])
+    ->name('kritiksaran.publik');
+
+Route::post('/kritik-saran', [PublicKritikSaranController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('kritiksaran.store');
+
+Route::post('/kritik-saran/{kritikSaran}/balas', [PublicKritikSaranController::class, 'balas'])
+    ->middleware('auth')
+    ->name('kritiksaran.balas');
 Route::get('/hubungi-kami', [HomeController::class, 'hubungiKami'])->name('hubungi');
 
 // USER

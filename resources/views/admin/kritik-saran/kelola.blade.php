@@ -5,9 +5,7 @@
 @section('content')
 
     <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
-        <a href="{{ route('admin.kritiksaran.index') }}" class="flex items-center gap-1.5 text-sm text-[#5C6B62] hover:text-[#1B4332]">
-            <i class="bi bi-arrow-left"></i><span>Kembali ke Daftar</span>
-        </a>
+        <x-tombol-kembali :href="route('admin.kritiksaran.index')" />
 
         <a href="{{ route('admin.kritiksaran.show', $kritikSaran) }}"
            class="inline-flex items-center gap-1.5 border border-[#E1DCC9] bg-white text-[#1B4332] text-xs font-medium px-4 py-2 rounded-full hover:border-[#2D6A4F]">
