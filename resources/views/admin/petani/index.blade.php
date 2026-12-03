@@ -21,7 +21,7 @@
                     <th class="px-3 py-3 font-medium">NIK</th>
                     <th class="px-3 py-3 font-medium">Poktan</th>
                     <th class="px-3 py-3 font-medium">Status</th>
-                    <th class="px-5 py-3 font-medium text-right">Aksi</th>
+                    <th class="px-5 py-3 font-medium text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E1DCC9]">
@@ -42,19 +42,21 @@
                         </td>
                         <td class="block md:table-cell md:px-5 md:py-3.5 mt-3 md:mt-0">
                             <div class="flex items-center gap-1.5 md:justify-end flex-wrap">
-                                <a href="{{ route('admin.petani.edit', $p) }}" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#1B4332] text-white text-xs font-medium">
+                                <a href="{{ route('admin.petani.edit', $p) }}"
+                                   class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#1B4332] text-white text-xs font-medium hover:bg-[#2D6A4F] transition">
                                     <i class="bi bi-pencil"></i> Edit
                                 </a>
-                                <form method="POST" action="{{ route('admin.petani.reset-password', $p) }}" onsubmit="return confirm('Reset password {{ addslashes($p->name) }}? Password baru ditampilkan satu kali.')">
-                                    @csrf
-                                    <button type="submit" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[#E1DCC9] text-[#1B4332] text-xs font-medium hover:border-[#2D6A4F]">
-                                        <i class="bi bi-key"></i> Reset
-                                    </button>
-                                </form>
+
+                                <a href="{{ route('admin.petani.reset-password.form', $p) }}"
+                                   class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[#E1DCC9] text-[#1B4332] text-xs font-medium hover:border-[#2D6A4F] hover:bg-[#F5F3EC] transition">
+                                    <i class="bi bi-key"></i> Reset
+                                </a>
+
                                 <form method="POST" action="{{ route('admin.petani.status', $p) }}"
                                       onsubmit="return confirm('{{ $p->aktif ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ addslashes($p->name) }}?')">
                                     @csrf
-                                    <button type="submit" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border text-xs font-medium {{ $p->aktif ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border text-xs font-medium transition {{ $p->aktif ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
                                         <i class="bi {{ $p->aktif ? 'bi-slash-circle' : 'bi-check-circle' }}"></i> {{ $p->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
                                 </form>
@@ -72,4 +74,4 @@
 
     <div class="mt-4">{{ $petanis->links() }}</div>
 
-@endsection
+@endsection 

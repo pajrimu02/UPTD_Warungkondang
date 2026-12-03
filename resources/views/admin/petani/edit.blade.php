@@ -6,9 +6,7 @@
 
     @php $input = 'w-full rounded-lg border border-[#E1DCC9] px-3 py-2 text-sm'; @endphp
 
-    <a href="{{ route('admin.petani.index') }}" class="flex items-center gap-1.5 text-sm text-[#5C6B62] mb-4">
-        <i class="bi bi-arrow-left"></i><span>Kembali</span>
-    </a>
+    <x-tombol-kembali :href="route('admin.petani.index')" />
 
     <h1 class="text-2xl font-semibold text-[#1B4332] mb-6">Edit Akun Petani</h1>
 
@@ -18,7 +16,12 @@
         <div class="grid sm:grid-cols-2 gap-4">
             @foreach ([
                 ['name', 'Nama Lengkap', 'text'], ['email', 'Email', 'email'],
-                ['nik', 'NIK', 'text'], ['no_hp', 'No. HP', 'text'],
+                ['nik', 'NIK', 'text'], ['no_hp', 'No. HP', 'text'], ['aktif', 'Status', 'select'],
+            ] as [$f, $label, $tipe])
+                <div>
+                    <label class="block text-sm mb-1">{{ $label }}</label>
+                    <input type="{{ $tipe }}" name="{{ $f }}" value="{{ old($f, $petani->$f) }}" @if ($f === 'nik') maxlength="16" inputmode="numeric" @endif class="{{ $input }}">
+                    @error($f) <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             ] as [$f, $label, $tipe])
                 <div>
                     <label class="block text-sm mb-1">{{ $label }}</label>
