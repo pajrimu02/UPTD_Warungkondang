@@ -194,6 +194,8 @@ Route::middleware(['auth', 'role:ketua,kepala'])->prefix('ketua')->name('ketua.'
     Route::get('/profil/edit', [ProfilKetuaController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilKetuaController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilKetuaController::class, 'updatePassword'])->name('profil.password');
+    Route::get('/rekap', [KetuaSuratController::class, 'rekap'])->name('rekap');
+    Route::get('/rekap/cetak-pdf', [KetuaSuratController::class, 'cetakPdf'])->name('rekap.cetak-pdf');
 });
 
 require __DIR__.'/auth.php';

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class SuratController extends Controller
 {
@@ -121,7 +122,16 @@ class SuratController extends Controller
 
         abort_unless($path && Storage::disk('public')->exists($path), 404, 'File tidak ditemukan.');
 
-        return Storage::disk('public')->response($path);
+        $namaFile = match ($jenis) {
+            'solar'  => 'Scan-TTD-BBM-' . Str::slug($item->nomor_surat ?: $item->id) . '-' . Str::slug($item->nama_pemohon ?? $item->user?->name ?? 'petani') . '.pdf',
+            'pupuk'  => 'Scan-TTD-Pupuk-' . Str::slug($item->nomor_surat ?: $item->id) . '-' . Str::slug($item->poktan?->nama_kelompok ?? 'poktan') . '.pdf',
+            'poktan' => 'Scan-TTD-SK-Poktan-' . Str::slug($item->nomor_sk ?: $item->id) . '-' . Str::slug($item->nama_kelompok ?? 'poktan') . '.pdf',
+        };
+
+        return response()->file(Storage::disk('public')->path($path), [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $namaFile . '"',
+        ]);
     }
 
     public function hapusScan(string $jenis, int $id): RedirectResponse
@@ -148,8 +158,12 @@ class SuratController extends Controller
         abort_unless(! $this->adalahKepala() && $suratSolar->ttd_dikirim_at, 403);
         $suratSolar->load('user', 'poktan');
 
+        $nomor    = Str::slug($suratSolar->nomor_surat ?: $suratSolar->id);
+        $pemohon  = Str::slug($suratSolar->nama_pemohon ?? $suratSolar->user?->name ?? 'petani');
+        $namaFile = "Surat-Rekomendasi-BBM-{$nomor}-{$pemohon}.pdf";
+
         return Pdf::loadView('pdf.surat-rekomendasi-solar', compact('suratSolar'))
-            ->setPaper(self::F4)->stream('Surat-Rekomendasi-' . $suratSolar->id . '.pdf');
+            ->setPaper(self::F4)->stream($namaFile);
     }
 
     public function uploadSolar(Request $request, SuratSolar $suratSolar): RedirectResponse
@@ -170,9 +184,13 @@ class SuratController extends Controller
         abort_unless(! $this->adalahKepala() && $suratPupuk->ttd_dikirim_at, 403);
         $suratPupuk->load('poktan.desa', 'items');
 
+        $nomor    = Str::slug($suratPupuk->nomor_surat ?: $suratPupuk->id);
+        $poktan   = Str::slug($suratPupuk->poktan?->nama_kelompok ?? 'poktan');
+        $namaFile = "Surat-Rekomendasi-Pupuk-{$nomor}-{$poktan}.pdf";
+
         return Pdf::loadView('pdf.surat-rekomendasi-pupuk', compact('suratPupuk'))
             ->setPaper(self::F4, 'landscape')
-            ->stream('Surat-Rekomendasi-Pupuk-' . $suratPupuk->id . '.pdf');
+            ->stream($namaFile);
     }
 
     public function uploadPupuk(Request $request, SuratPupuk $suratPupuk): RedirectResponse
@@ -195,8 +213,12 @@ class SuratController extends Controller
         abort_unless($this->adalahKepala() && $poktan->ttd_dikirim_at, 403);
         $poktan->load(['desa', 'anggota' => fn ($q) => $q->orderBy('nama')]);
 
+        $nomor    = Str::slug($poktan->nomor_sk ?: $poktan->id);
+        $kelompok = Str::slug($poktan->nama_kelompok ?? 'poktan');
+        $namaFile = "SK-Pengukuhan-Poktan-{$nomor}-{$kelompok}.pdf";
+
         return Pdf::loadView('pdf.sk-pengukuhan-poktan', ['poktan' => $poktan, 'draf' => false])
-            ->setPaper(self::F4)->stream('SK-Pengukuhan-' . $poktan->id . '.pdf');
+            ->setPaper(self::F4)->stream($namaFile);
     }
 
     public function uploadPoktan(Request $request, Poktan $poktan): RedirectResponse
@@ -214,43 +236,95 @@ class SuratController extends Controller
 
     // ---- Rekap ----
 
-    public function rekap(Request $request): View
+    public function rekap(Request $request)
     {
-        $tahun = (int) $request->input('tahun', now()->year);
-        $jenis = $request->input('jenis', 'solar');
-        abort_unless(in_array($jenis, ['solar', 'pupuk'], true), 404);
+        $data = $this->ambilDataRekap($request);
 
-        $model = $jenis === 'solar' ? SuratSolar::class : SuratPupuk::class;
+        return view('ketua.rekap.index', $data);
+    }
 
-        $rows = $model::selectRaw('MONTH(created_at) as bulan, status, COUNT(*) as jumlah')
-            ->whereYear('created_at', $tahun)
-            ->groupBy('bulan', 'status')
-            ->get();
+    public function cetakPdf(Request $request)
+    {
+        $data = $this->ambilDataRekap($request);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.rekap-surat', $data)
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream("Rekap-{$data['jenis']}-{$data['tahun']}.pdf");
+    }
+
+    private function ambilDataRekap(Request $request): array
+    {
+        $role  = auth()->user()->role;
+        $tahun = (int) ($request->tahun ?: now()->year);
+
+        // Kunci jenis rekap sesuai kewenangan role
+        if ($role === 'kepala') {
+            $jenis = 'poktan';
+        } else {
+            $jenis = in_array($request->jenis, ['solar', 'pupuk'], true) ? $request->jenis : 'solar';
+        }
 
         $rekap = [];
-        foreach (range(1, 12) as $b) {
+        for ($b = 1; $b <= 12; $b++) {
             $rekap[$b] = ['diajukan' => 0, 'diproses' => 0, 'diterima' => 0, 'ditolak' => 0, 'liter' => 0];
         }
-        foreach ($rows as $r) {
-            $rekap[$r->bulan][$r->status] = (int) $r->jumlah;
-        }
 
-        if ($jenis === 'solar') {
-            $liter = SuratSolar::selectRaw('MONTH(created_at) as bulan, SUM(usulan_volume_konsumsi) as liter')
-                ->whereYear('created_at', $tahun)->where('status', 'diterima')
-                ->groupBy('bulan')->pluck('liter', 'bulan');
-            foreach ($liter as $b => $l) {
-                $rekap[$b]['liter'] = (float) $l;
+        if ($jenis === 'poktan') {
+            $rows = \App\Models\Poktan::selectRaw('MONTH(created_at) as bulan, status, COUNT(*) as jumlah')
+                ->whereYear('created_at', $tahun)
+                ->groupBy('bulan', 'status')
+                ->get();
+
+            foreach ($rows as $row) {
+                $rekap[$row->bulan]['diajukan'] += $row->jumlah;
+                if (isset($rekap[$row->bulan][$row->status])) {
+                    $rekap[$row->bulan][$row->status] += $row->jumlah;
+                }
+            }
+        } elseif ($jenis === 'solar') {
+            $rows = \App\Models\SuratSolar::selectRaw('MONTH(created_at) as bulan, status, COUNT(*) as jumlah')
+                ->whereYear('created_at', $tahun)
+                ->groupBy('bulan', 'status')
+                ->get();
+
+            foreach ($rows as $row) {
+                $rekap[$row->bulan]['diajukan'] += $row->jumlah;
+                if (isset($rekap[$row->bulan][$row->status])) {
+                    $rekap[$row->bulan][$row->status] += $row->jumlah;
+                }
+            }
+
+            $liters = \App\Models\SuratSolar::selectRaw('MONTH(created_at) as bulan, SUM(usulan_volume_konsumsi) as liter')
+                ->whereYear('created_at', $tahun)
+                ->where('status', 'diterima')
+                ->groupBy('bulan')
+                ->pluck('liter', 'bulan');
+
+            foreach ($liters as $bulan => $liter) {
+                $rekap[$bulan]['liter'] = (float) $liter;
+            }
+        } else {
+            $rows = \App\Models\SuratPupuk::selectRaw('MONTH(created_at) as bulan, status, COUNT(*) as jumlah')
+                ->whereYear('created_at', $tahun)
+                ->groupBy('bulan', 'status')
+                ->get();
+
+            foreach ($rows as $row) {
+                $rekap[$row->bulan]['diajukan'] += $row->jumlah;
+                if (isset($rekap[$row->bulan][$row->status])) {
+                    $rekap[$row->bulan][$row->status] += $row->jumlah;
+                }
             }
         }
 
         $ringkasan = [
-            'total' => array_sum(array_map(fn ($r) => $r['diajukan'] + $r['diproses'] + $r['diterima'] + $r['ditolak'], $rekap)),
+            'total'    => array_sum(array_column($rekap, 'diajukan')),
             'diterima' => array_sum(array_column($rekap, 'diterima')),
-            'ditolak' => array_sum(array_column($rekap, 'ditolak')),
-            'menunggu' => array_sum(array_column($rekap, 'diajukan')) + array_sum(array_column($rekap, 'diproses')),
+            'ditolak'  => array_sum(array_column($rekap, 'ditolak')),
+            'menunggu' => array_sum(array_column($rekap, 'diproses')),
         ];
 
-        return view('ketua.rekap', compact('rekap', 'tahun', 'jenis', 'ringkasan'));
+        return compact('jenis', 'tahun', 'rekap', 'ringkasan');
     }
 }

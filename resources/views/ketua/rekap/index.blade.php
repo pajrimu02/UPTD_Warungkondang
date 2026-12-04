@@ -7,26 +7,41 @@
     @php
         $namaBulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         $total = fn ($k) => array_sum(array_column($rekap, $k));
-        $labelJenis = $jenis === 'solar' ? 'BBM (Solar)' : 'Pupuk';
+        $labelJenis = match ($jenis) {
+            'solar'  => 'BBM (Solar)',
+            'pupuk'  => 'Pupuk Bersubsidi',
+            'poktan' => 'SK Pengukuhan Poktan',
+        };
     @endphp
 
     <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
         <div>
-            <h1 class="text-2xl font-semibold text-[#1B4332]">Rekap Surat Rekomendasi</h1>
+            <h1 class="text-2xl font-semibold text-[#1B4332]">
+                {{ auth()->user()->role === 'kepala' ? 'Rekap SK Pengukuhan Poktan' : 'Rekap Surat Rekomendasi' }}
+            </h1>
             <p class="text-sm text-[#5C6B62]">Jumlah pengajuan per bulan berdasarkan tanggal pengajuan.</p>
         </div>
 
-        <form method="GET" class="flex items-center gap-2">
-            <select name="jenis" onchange="this.form.submit()" class="text-sm rounded-lg border-[#E1DCC9]">
-                <option value="solar" @selected($jenis === 'solar')>BBM (Solar)</option>
-                <option value="pupuk" @selected($jenis === 'pupuk')>Pupuk</option>
-            </select>
-            <select name="tahun" onchange="this.form.submit()" class="text-sm rounded-lg border-[#E1DCC9]">
-                @foreach (range(now()->year, now()->year - 4) as $t)
-                    <option value="{{ $t }}" @selected($tahun === $t)>{{ $t }}</option>
-                @endforeach
-            </select>
-        </form>
+        <div class="flex items-center gap-2 flex-wrap">
+            <form method="GET" class="flex items-center gap-2">
+                @if (auth()->user()->role === 'ketua')
+                    <select name="jenis" onchange="this.form.submit()" class="text-sm rounded-lg border-[#E1DCC9]">
+                        <option value="solar" @selected($jenis === 'solar')>BBM (Solar)</option>
+                        <option value="pupuk" @selected($jenis === 'pupuk')>Pupuk</option>
+                    </select>
+                @endif
+                <select name="tahun" onchange="this.form.submit()" class="text-sm rounded-lg border-[#E1DCC9]">
+                    @foreach (range(now()->year, now()->year - 4) as $t)
+                        <option value="{{ $t }}" @selected($tahun === $t)>{{ $t }}</option>
+                    @endforeach
+                </select>
+            </form>
+
+            <a href="{{ route('ketua.rekap.cetak-pdf', ['jenis' => $jenis, 'tahun' => $tahun]) }}" target="_blank"
+               class="inline-flex items-center gap-1.5 bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-semibold px-4 py-2.5 rounded-full transition">
+                <i class="bi bi-printer"></i> Cetak PDF
+            </a>
+        </div>
     </div>
 
     {{-- Ringkasan --}}
