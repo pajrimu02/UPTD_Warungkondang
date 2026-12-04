@@ -8,4 +8,4 @@
         'ditolak' => 'bg-red-50 text-red-700 border-red-200',
     ][$status ?? ''] ?? 'bg-[#F5F3EC] text-[#5C6B62] border-[#E1DCC9]';
 @endphp
-<span class="text-xs px-2.5 py-1 rounded-full border shrink-0 {{ $warna }}">{{ ucfirst($status) }}</span>
+<span class="text-xs px-2.5 py-1 rounded-full border shrink-0 {{ $warna }}">{{ ucfirst($status) }}</span> 

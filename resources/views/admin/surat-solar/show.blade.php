@@ -18,7 +18,7 @@
             default => 'Belum dinilai',
         };
     @endphp
-
+ 
     <x-tombol-kembali :href="route('admin.surat-solar.index')" />
 
     <div class="flex items-center justify-between gap-3 flex-wrap mb-6">

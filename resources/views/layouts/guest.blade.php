@@ -17,15 +17,13 @@
 
     <div class="min-h-screen grid lg:grid-cols-2">
 
-        {{-- Kiri: foto UPTD --}}
+        {{-- foto UPTD --}}
         <div class="hidden lg:block relative">
             <img src="{{ asset('storage/home/uptd.png') }}" alt="UPTD Pertanian Warungkondang" class="absolute inset-0 w-full h-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-r from-[#14231C]/80 via-[#1B4332]/30 to-transparent"></div>
 
             <div class="relative h-full flex flex-col justify-start p-10">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-white/90 text-sm font-medium hover:text-white w-fit">
-                    <i class="bi bi-arrow-left"></i> Kembali ke Beranda
-                </a>
+                <x-tombol-kembali :href="route('home')" />
 
                 <div class="text-white max-w-md mt-10">
                     <h1 class="font-display text-3xl leading-tight">
@@ -48,9 +46,9 @@
 
             <div class="w-full max-w-sm mx-auto">
                 <div class="flex items-center gap-2 mb-8">
-                    <span class="w-9 h-9 rounded-full bg-[#1B4332] flex items-center justify-center">
-                        <i class="bi bi-flower1 text-[#C9A227]"></i>
-                    </span>
+                    <img src="{{ asset('storage/logo/logo_uptd.png') }}"
+                        alt="Logo UPTD Pertanian Warungkondang"
+                        class="h-10 w-10 object-contain shrink-0">
                     <span class="font-display font-semibold text-[#1B4332]">UPTD Pertanian Warungkondang</span>
                 </div>
 

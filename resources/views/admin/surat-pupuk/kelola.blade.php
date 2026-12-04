@@ -190,7 +190,7 @@
             <div><p class="text-[#5C6B62]">Desa</p><p class="font-medium">{{ $s->poktan->desa?->nama ?? '—' }}</p></div>
             <div><p class="text-[#5C6B62]">Jumlah Petani</p><p class="font-medium">{{ $s->items_count }}</p></div>
             <div><p class="text-[#5C6B62]">Status</p>@include('admin._badge', ['status' => $s->status])</div>
-
+ 
             @if ($s->catatan_admin)
                 <div class="pt-3 border-t border-[#E1DCC9]">
                     <p class="text-[#5C6B62] mb-1">Catatan Admin</p>

@@ -13,7 +13,7 @@
             'anggota' => 'bg-slate-100 text-slate-600',
         ];
     @endphp
-
+ 
     <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
         <x-tombol-kembali :href="route('admin.poktan.index')" />
 

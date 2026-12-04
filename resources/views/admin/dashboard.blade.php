@@ -55,7 +55,7 @@
                     @endif
                 </p>
             </div>
-
+ 
             <div class="grid grid-cols-3 gap-2.5 lg:w-[26rem]">
                 @foreach ($pintas as [$teks, $rute, $ikon])
                     <a href="{{ route($rute) }}"

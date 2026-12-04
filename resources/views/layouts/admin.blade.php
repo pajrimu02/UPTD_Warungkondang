@@ -36,16 +36,22 @@
     ];
 @endphp
 
-{{-- ================= TOPBAR MOBILE (TEMA GELAP ADMIN) ================= --}}
+{{-- ================= TOPBAR MOBILE  ================= --}}
 <header class="lg:hidden sticky top-0 z-30 bg-[#1B4332] text-white border-b border-white/10">
     <div class="flex items-center justify-between px-4 h-16">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5" aria-label="Dashboard Admin">
-            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0">
-                <span class="text-[#1B4332] font-bold text-base">U</span>
-            </div>
-            <div>
-                <p class="text-sm font-semibold leading-tight">UPTD Pertanian</p>
-                <p class="text-[11px] text-[#E9C85A]">Panel Admin</p>
+            
+            {{-- Logo dan nama --}}
+            <div class="h-20 shrink-0 flex items-center px-6 border-b border-white/15">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0" aria-label="Dashboard">
+                    <img src="{{ asset('storage/logo/logo_uptd.png') }}"
+                        alt="Logo UPTD Pertanian Warungkondang"
+                        class="h-10 w-10 object-contain shrink-0">
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-white leading-tight truncate">UPTD Pertanian</p>
+                        <p class="text-xs text-[#E9C85A] truncate">Warungkondang</p>
+                    </div>
+                </a>
             </div>
         </a>
 
@@ -92,17 +98,17 @@
     </div>
 </header>
 
-{{-- ================= SIDEBAR (DESKTOP - TEMA HIJAU GELAP ADMIN) ================= --}}
+{{-- ================= SIDEBAR  ================= --}}
 <aside class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-72 bg-[#1B4332] text-white flex-col">
 
-    {{-- Brand --}}
-    <div class="h-20 shrink-0 flex items-center px-6 border-b border-white/10">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0" aria-label="Dashboard Admin">
-            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-sm">
-                <span class="text-[#1B4332] font-bold text-lg">U</span>
-            </div>
+    {{-- Logo dan nama --}}
+    <div class="h-20 shrink-0 flex items-center px-6 border-b border-white/15">
+        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0" aria-label="Dashboard">
+            <img src="{{ asset('storage/logo/logo_uptd.png') }}"
+                alt="Logo UPTD Pertanian Warungkondang"
+                class="h-10 w-10 object-contain shrink-0">
             <div class="min-w-0">
-                <h1 class="font-semibold text-sm text-white truncate">UPTD Pertanian</h1>
+                <p class="text-sm font-semibold text-white leading-tight truncate">UPTD Pertanian</p>
                 <p class="text-xs text-[#E9C85A] truncate">Warungkondang</p>
             </div>
         </a>

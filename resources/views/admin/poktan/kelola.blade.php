@@ -197,25 +197,29 @@
                                     });
                                 }
 
-                                btnTambah?.addEventListener('click', () => {
-                                    const jumlahBlok = wadah.querySelectorAll('.blok-petani').length;
-                                    if (jumlahBlok >= sisaKuota) {
-                                        alert('Maksimal hanya bisa menambah ' + sisaKuota + ' anggota lagi.');
-                                        return;
-                                    }
-                                    const klon = wadah.firstElementChild.cloneNode(true);
-                                    klon.querySelectorAll('input').forEach(inp => inp.value = '');
-                                    klon.querySelector('select').value = 'anggota';
-                                    wadah.appendChild(klon);
-                                    perbaruiIndex();
-                                });
-
-                                wadah?.addEventListener('click', (e) => {
-                                    if (e.target.closest('.btn-hapus-baris')) {
-                                        e.target.closest('.blok-petani').remove();
+                                if (btnTambah) {
+                                    btnTambah.addEventListener('click', () => {
+                                        const jumlahBlok = wadah.querySelectorAll('.blok-petani').length;
+                                        if (jumlahBlok >= sisaKuota) {
+                                            alert('Maksimal hanya bisa menambah ' + sisaKuota + ' anggota lagi.');
+                                            return;
+                                        }
+                                        const klon = wadah.firstElementChild.cloneNode(true);
+                                        klon.querySelectorAll('input').forEach(inp => inp.value = '');
+                                        klon.querySelector('select').value = 'anggota';
+                                        wadah.appendChild(klon);
                                         perbaruiIndex();
-                                    }
-                                });
+                                    });
+                                }
+
+                                if (wadah) {
+                                    wadah.addEventListener('click', (e) => {
+                                        if (e.target.closest('.btn-hapus-baris')) {
+                                            e.target.closest('.blok-petani').remove();
+                                            perbaruiIndex();
+                                        }
+                                    });
+                                }
                             })();
                         </script>
                     @endif

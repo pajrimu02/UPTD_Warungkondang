@@ -28,7 +28,7 @@
                 @forelse ($petanis as $p)
                     <tr class="block md:table-row px-5 py-4 md:p-0 hover:bg-[#FAF9F4] {{ $p->aktif ? '' : 'opacity-60' }}">
                         <td class="block md:table-cell md:px-5 md:py-3.5">
-                            <p class="font-medium text-[#14231C]">{{ $p->name }}</p>
+                             <p class="font-medium text-[#14231C]">{{ $p->name }}</p>
                             <p class="text-xs text-[#5C6B62]">{{ $p->email }}</p>
                         </td>
                         <td class="hidden md:table-cell px-3 py-3.5 whitespace-nowrap">{{ $p->nik ?: '—' }}</td>

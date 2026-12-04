@@ -11,7 +11,7 @@
             <select name="status" onchange="this.form.submit()" class="text-sm rounded-lg border-[#E1DCC9]">
                 <option value="">Semua (kecuali draft)</option>
                 @foreach (['diajukan', 'disetujui', 'ditolak', 'draft'] as $s)
-                    <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
+                     <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
                 @endforeach
             </select>
         </form>

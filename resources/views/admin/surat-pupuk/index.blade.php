@@ -3,7 +3,7 @@
 @section('title', 'Kelola Pengajuan Pupuk')
 
 @section('content')
-
+ 
     <x-tombol-kembali :href="route('admin.surat-pengajuan.index')" />
 
     <div class="flex items-center justify-between gap-3 flex-wrap mb-6">

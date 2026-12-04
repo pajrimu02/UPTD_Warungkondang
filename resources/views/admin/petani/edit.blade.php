@@ -38,7 +38,7 @@
                 </select>
                 @error('aktif') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
-
+ 
             <div class="sm:col-span-2">
                 <label class="block text-sm mb-1">Alamat</label>
                 <textarea name="alamat" rows="2" class="{{ $input }}">{{ old('alamat', $petani->alamat) }}</textarea>

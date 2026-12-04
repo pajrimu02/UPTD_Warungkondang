@@ -3,7 +3,7 @@
 @section('title', 'Pengelolaan Surat')
 
 @section('content')
-
+ 
     <h1 class="text-2xl font-semibold text-[#1B4332] mb-1">Pengelolaan Surat Rekomendasi</h1>
     <p class="text-sm text-[#5C6B62] mb-6">Pilih jenis surat yang ingin dikelola.</p>
 

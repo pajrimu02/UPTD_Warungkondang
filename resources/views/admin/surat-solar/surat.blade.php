@@ -16,7 +16,7 @@
             <span>Unduh</span>
         </a>
     </div>
-
+ 
     @php
         $ext = strtolower(pathinfo($data->file_surat_resmi, PATHINFO_EXTENSION));
     @endphp
