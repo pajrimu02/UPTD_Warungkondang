@@ -28,7 +28,7 @@ class DesaController extends Controller
 
         Desa::create($data);
 
-        return back()->with('success', 'Desa "' . $data['nama'] . '" ditambahkan.');
+        return back()->with('success', 'Desa "'.$data['nama'].'" ditambahkan.');
     }
 
     public function update(Request $request, Desa $desa): RedirectResponse
@@ -41,7 +41,7 @@ class DesaController extends Controller
 
         $desa->update($data);
 
-        return back()->with('success', 'Desa "' . $desa->nama . '" diperbarui.');
+        return back()->with('success', 'Desa "'.$desa->nama.'" diperbarui.');
     }
 
     public function destroy(Desa $desa): RedirectResponse

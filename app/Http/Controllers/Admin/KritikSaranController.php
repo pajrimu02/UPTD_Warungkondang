@@ -45,7 +45,7 @@ class KritikSaranController extends Controller
 
         $kritikSaran->update([
             'tanggapan_admin' => $request->tanggapan_admin,
-            'status'          => 'ditanggapi',
+            'status' => 'ditanggapi',
             'ditanggapi_pada' => now(),
         ]);
 

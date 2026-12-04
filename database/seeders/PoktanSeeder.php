@@ -10,7 +10,7 @@ class PoktanSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            
+
         ];
 
         foreach ($data as $row) {

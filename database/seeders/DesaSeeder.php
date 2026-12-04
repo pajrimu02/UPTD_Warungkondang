@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class DesaSeeder extends Seeder
 {
     public function run(): void
-    { 
+    {
         $desas = [
             ['nama' => 'Bunikasih',  'kode_desa' => '32.03.02.2008', 'luas_baku_sawah_ha' => 142.50],
             ['nama' => 'Bunisari',   'kode_desa' => '32.03.02.2014', 'luas_baku_sawah_ha' => 168.75],

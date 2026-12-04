@@ -53,7 +53,7 @@ class DashboardController extends Controller
             ->merge($solars->map(fn ($s) => [
                 'jenis' => 'BBM Solar Subsidi',
                 'ikon' => 'bi-fuel-pump',
-                'keterangan' => ($s->komoditas ?: 'Alat Mesin Pertanian') . ' · ' . ($s->luas_lahan_ha ? number_format((float) $s->luas_lahan_ha, 2, ',', '.') . ' ha' : '—'),
+                'keterangan' => ($s->komoditas ?: 'Alat Mesin Pertanian').' · '.($s->luas_lahan_ha ? number_format((float) $s->luas_lahan_ha, 2, ',', '.').' ha' : '—'),
                 'nomor' => $s->nomor_surat ?: 'Menunggu nomor',
                 'tanggal' => $s->created_at,
                 'status' => $s->status,
@@ -65,7 +65,7 @@ class DashboardController extends Controller
             ->merge($pupuks->map(fn ($p) => [
                 'jenis' => 'Pupuk Bersubsidi (RDKK)',
                 'ikon' => 'bi-flower1',
-                'keterangan' => ($p->poktan?->nama_kelompok ?? 'Kelompok Tani') . ' · Tahun ' . ($p->tahun_alokasi ?? now()->year),
+                'keterangan' => ($p->poktan?->nama_kelompok ?? 'Kelompok Tani').' · Tahun '.($p->tahun_alokasi ?? now()->year),
                 'nomor' => $p->nomor_surat ?: 'Menunggu nomor',
                 'tanggal' => $p->created_at,
                 'status' => $p->status,

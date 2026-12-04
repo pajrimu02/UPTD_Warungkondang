@@ -47,7 +47,7 @@ class SuratSolarController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $poktan = $request->user()->poktanDisetujui();  
+        $poktan = $request->user()->poktanDisetujui();
 
         $validated = $request->validate([
             'nama_pemohon' => 'required|string|max:255',

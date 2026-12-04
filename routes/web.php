@@ -1,38 +1,33 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\Public\HomeController;
-use App\Http\Controllers\Public\PelayananController;
-use App\Http\Controllers\Public\StokKuotaController;
-use App\Http\Controllers\Public\InformasiController;
-use App\Http\Controllers\Public\EdukasiController;
-use App\Http\Controllers\Public\GaleriController;
-use App\Http\Controllers\Public\FaqController;
-use App\Http\Controllers\Public\KritikSaranController as PublicKritikSaranController;
-use App\Http\Controllers\Public\UndanganController;
-
-use App\Http\Controllers\User\DashboardController;
-use App\Http\Controllers\User\PoktanController;
-use App\Http\Controllers\User\SuratSolarController;
-use App\Http\Controllers\User\ProfilController;
-use App\Http\Controllers\User\KritikSaranUserController;
-use App\Http\Controllers\User\SuratPengajuanController;
-use App\Http\Controllers\User\SuratPupukController;
-
-use App\Http\Controllers\Admin\SuratPengajuanController as AdminSuratPengajuanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\SuratSolarController as AdminSuratSolarController;
 use App\Http\Controllers\Admin\KritikSaranController as AdminKritikSaranController;
 use App\Http\Controllers\Admin\PetaniController as AdminPetaniController;
-use App\Http\Controllers\Admin\SuratPupukController as AdminSuratPupukController;
 use App\Http\Controllers\Admin\PoktanController as AdminPoktanController;
 use App\Http\Controllers\Admin\ProfilAdminController;
-use App\Http\Controllers\Admin\PetaniController;
-
+use App\Http\Controllers\Admin\SuratPengajuanController as AdminSuratPengajuanController;
+use App\Http\Controllers\Admin\SuratPupukController as AdminSuratPupukController;
+use App\Http\Controllers\Admin\SuratSolarController as AdminSuratSolarController;
 use App\Http\Controllers\Ketua\DashboardController as KetuaDashboardController;
-use App\Http\Controllers\Ketua\SuratController as KetuaSuratController;
 use App\Http\Controllers\Ketua\ProfilKetuaController;
+use App\Http\Controllers\Ketua\SuratController as KetuaSuratController;
+use App\Http\Controllers\Public\EdukasiController;
+use App\Http\Controllers\Public\FaqController;
+use App\Http\Controllers\Public\GaleriController;
+use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\InformasiController;
+use App\Http\Controllers\Public\KritikSaranController as PublicKritikSaranController;
+use App\Http\Controllers\Public\PelayananController;
+use App\Http\Controllers\Public\StokKuotaController;
+use App\Http\Controllers\Public\UndanganController;
+use App\Http\Controllers\User\DashboardController;
+use App\Http\Controllers\User\KritikSaranUserController;
+use App\Http\Controllers\User\PoktanController;
+use App\Http\Controllers\User\ProfilController;
+use App\Http\Controllers\User\SuratPengajuanController;
+use App\Http\Controllers\User\SuratPupukController;
+use App\Http\Controllers\User\SuratSolarController;
+use Illuminate\Support\Facades\Route;
 
 // PUBLIK
 Route::get('/gabung/{kode}', [UndanganController::class, 'show'])
@@ -166,8 +161,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/kritik-saran/{kritikSaran}', [AdminKritikSaranController::class, 'update'])->whereNumber('kritikSaran')->name('kritiksaran.update');
     Route::delete('/kritik-saran/{kritikSaran}', [AdminKritikSaranController::class, 'destroy'])->whereNumber('kritikSaran')->name('kritiksaran.destroy');
 
-
-    //Profil Admin
+    // Profil Admin
     Route::get('/profil', [ProfilAdminController::class, 'index'])->name('profil');
     Route::get('/profil/edit', [ProfilAdminController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilAdminController::class, 'update'])->name('profil.update');

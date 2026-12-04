@@ -211,12 +211,12 @@ class PoktanController extends Controller
 
         if ($jabatan !== 'anggota'
             && $poktan->anggota()->where('jabatan', $jabatan)->where('id', '!=', $anggota->id)->exists()) {
-            return back()->with('error', 'Jabatan ' . $jabatan . ' sudah dipegang anggota lain.');
+            return back()->with('error', 'Jabatan '.$jabatan.' sudah dipegang anggota lain.');
         }
 
         $anggota->update(['jabatan' => $jabatan]);
 
-        return back()->with('status', 'Jabatan ' . $anggota->nama . ' diubah menjadi ' . $jabatan . '.');
+        return back()->with('status', 'Jabatan '.$anggota->nama.' diubah menjadi '.$jabatan.'.');
     }
 
     public function anggotaDestroy(Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
@@ -228,7 +228,7 @@ class PoktanController extends Controller
         $this->hapusBerkas($anggota);
         $anggota->delete();
 
-        return back()->with('status', $nama . ' dikeluarkan dari poktan.');
+        return back()->with('status', $nama.' dikeluarkan dari poktan.');
     }
 
     public function selesai(Poktan $poktan): RedirectResponse
@@ -346,7 +346,7 @@ class PoktanController extends Controller
         }
 
         return redirect()->route('user.poktan.isi', $poktan)
-            ->with('status', 'Anda bergabung ke ' . $poktan->nama_kelompok . '. Lengkapi data diri dan unggah berkas Anda.');
+            ->with('status', 'Anda bergabung ke '.$poktan->nama_kelompok.'. Lengkapi data diri dan unggah berkas Anda.');
     }
 
     public function gabungBatal(): RedirectResponse
@@ -442,7 +442,7 @@ class PoktanController extends Controller
         $tujuan = $this->adalahKetua($poktan) ? 'user.poktan.anggota' : 'user.poktan';
 
         return redirect()->route($tujuan, $tujuan === 'user.poktan.anggota' ? $poktan : [])
-            ->with('status', 'Data Anda tersimpan' . ($saya->status === 'lengkap' ? ' dan sudah lengkap.' : ', tetapi berkas belum lengkap.'));
+            ->with('status', 'Data Anda tersimpan'.($saya->status === 'lengkap' ? ' dan sudah lengkap.' : ', tetapi berkas belum lengkap.'));
     }
 
     public function keluar(Poktan $poktan): RedirectResponse
@@ -465,7 +465,7 @@ class PoktanController extends Controller
             404
         );
 
-        $path = $anggota->{'file_' . $jenis};
+        $path = $anggota->{'file_'.$jenis};
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path);
@@ -503,11 +503,11 @@ class PoktanController extends Controller
         }
 
         return PoktanAnggota::where(function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-                if ($user->nik) {
-                    $q->orWhere('nik', $user->nik);
-                }
-            })
+            $q->where('user_id', $user->id);
+            if ($user->nik) {
+                $q->orWhere('nik', $user->nik);
+            }
+        })
             ->where('status', '!=', 'nonaktif')
             ->whereHas('poktan', fn ($q) => $q->whereIn('status', self::STATUS_TERIKAT))
             ->exists();
@@ -565,10 +565,10 @@ class PoktanController extends Controller
         $aktif = $poktan->anggota->where('status', '!=', 'nonaktif');
 
         if ($aktif->count() < $this->minAnggota()) {
-            $alasan[] = 'Minimal ' . $this->minAnggota() . ' anggota.';
+            $alasan[] = 'Minimal '.$this->minAnggota().' anggota.';
         }
         if ($aktif->count() > $this->maksAnggota()) {
-            $alasan[] = 'Anggota melebihi batas ' . $this->maksAnggota() . ' orang.';
+            $alasan[] = 'Anggota melebihi batas '.$this->maksAnggota().' orang.';
         }
         if ($aktif->where('jabatan', 'ketua')->count() !== 1) {
             $alasan[] = 'Harus ada tepat 1 ketua.';
@@ -576,20 +576,20 @@ class PoktanController extends Controller
 
         $belum = $aktif->where('status', '!=', 'lengkap');
         if ($belum->isNotEmpty()) {
-            $alasan[] = 'Menunggu data lengkap dari: ' . $belum->pluck('nama')->filter()->implode(', ') . '.';
+            $alasan[] = 'Menunggu data lengkap dari: '.$belum->pluck('nama')->filter()->implode(', ').'.';
         }
 
         $total = (float) $aktif->sum('luas_lahan_ha');
         $min = $this->minLuas();
         if ($total < $min) {
-            $alasan[] = 'Total luas lahan ' . $fmt($total) . ' ha, kurang ' . $fmt($min - $total) . ' ha dari minimal ' . $fmt($min) . ' ha.';
+            $alasan[] = 'Total luas lahan '.$fmt($total).' ha, kurang '.$fmt($min - $total).' ha dari minimal '.$fmt($min).' ha.';
         }
 
         $desa = $poktan->desa;
         if (! $desa) {
             $alasan[] = 'Desa belum dipilih.';
         } elseif ($desa->batasHa() !== null && $total > $desa->sisaHa()) {
-            $alasan[] = 'Total luas lahan melebihi sisa batas luas sawah desa ' . $desa->nama . ' (' . $fmt($desa->sisaHa()) . ' ha).';
+            $alasan[] = 'Total luas lahan melebihi sisa batas luas sawah desa '.$desa->nama.' ('.$fmt($desa->sisaHa()).' ha).';
         }
 
         return [empty($alasan), $alasan];

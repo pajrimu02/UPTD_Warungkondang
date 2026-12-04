@@ -80,7 +80,7 @@ class SuratSolar extends Model
             $r2 = 1.0;
         } else {
             $r2 = max(0.2, round($batasWajarMinggu / $usulanMinggu, 4));
-            $alasan[] = 'Usulan (' . round($usulanMinggu, 1) . ' L/minggu) melebihi estimasi kapasitas operasi mesin (' . round($batasWajarMinggu, 1) . ' L/minggu).';
+            $alasan[] = 'Usulan ('.round($usulanMinggu, 1).' L/minggu) melebihi estimasi kapasitas operasi mesin ('.round($batasWajarMinggu, 1).' L/minggu).';
         }
 
         // C3: Status Kepatuhan & Pengajuan Aktif/Berjalan (Bobot 0.20)
@@ -100,12 +100,12 @@ class SuratSolar extends Model
         if ($suratAktif) {
             $r3 = 0.00;
             $ketStatus = $suratAktif->status === 'diterima'
-                ? 'masih berlaku s.d. ' . $suratAktif->berlaku_sampai?->format('d/m/Y')
-                : 'status masih "' . $suratAktif->status . '"';
+                ? 'masih berlaku s.d. '.$suratAktif->berlaku_sampai?->format('d/m/Y')
+                : 'status masih "'.$suratAktif->status.'"';
             $alasan[] = "Terdeteksi pengajuan ganda: pemohon memiliki surat lain (#{$suratAktif->id}, {$ketStatus}).";
         } elseif ($usulanMinggu > 0 && $sisaLiter > ($usulanMinggu * 0.5)) {
             $r3 = 0.65;
-            $alasan[] = 'Estimasi sisa stok BBM sebelumnya masih cukup besar (' . round($sisaLiter, 1) . ' liter).';
+            $alasan[] = 'Estimasi sisa stok BBM sebelumnya masih cukup besar ('.round($sisaLiter, 1).' liter).';
         } else {
             $r3 = 1.00;
         }

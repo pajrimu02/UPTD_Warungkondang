@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -68,12 +69,11 @@ class User extends Authenticatable
         return $this->hasMany(SuratSolar::class);
     }
 
-         
     public function suratPupuks(): HasMany
     {
         return $this->hasMany(SuratPupuk::class);
     }
-    
+
     public function poktanDisetujui(): ?Poktan
     {
         $p = $this->poktan_id
@@ -82,7 +82,7 @@ class User extends Authenticatable
 
         return $p ?? $this->poktanPengelola();
     }
-    
+
     public function poktanPengelola(): ?Poktan
     {
         return Poktan::with('desa')

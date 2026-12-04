@@ -9,6 +9,7 @@ use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -20,8 +21,8 @@ class PoktanController extends Controller
         $poktans = Poktan::with('desa', 'pengaju')->withCount('anggota')
             ->when(
                 $request->filled('status'),
-                fn ($q) => $q->where('status',$request->status),
-                fn ($q) =>$q->where('status', '!=', 'draft')
+                fn ($q) => $q->where('status', $request->status),
+                fn ($q) => $q->where('status', '!=', 'draft')
             )
             ->orderByRaw("FIELD(status, 'diajukan', 'disetujui', 'ditolak', 'draft')")
             ->latest()
@@ -84,7 +85,7 @@ class PoktanController extends Controller
             ]);
 
             return redirect()->route('admin.poktan.kelola', $poktan)
-                ->with('success', 'Poktan "' . $poktan->nama_kelompok . '" ditolak.');
+                ->with('success', 'Poktan "'.$poktan->nama_kelompok.'" ditolak.');
         }
 
         // Disetujui: semua syarat harus terpenuhi
@@ -92,7 +93,7 @@ class PoktanController extends Controller
         $gagal = collect($this->syarat($poktan))->where('ok', false);
 
         if ($gagal->isNotEmpty()) {
-            return back()->with('error', 'Belum bisa disetujui: ' . $gagal->pluck('label')->implode('; ') . '.');
+            return back()->with('error', 'Belum bisa disetujui: '.$gagal->pluck('label')->implode('; ').'.');
         }
 
         $aktif = $poktan->anggota->where('status', '!=', 'nonaktif');
@@ -103,7 +104,7 @@ class PoktanController extends Controller
             $poktan->update([
                 'status' => 'disetujui',
                 'nomor_sk' => $poktan->nomor_sk ?? Poktan::generateNomorSK(),
-                'disetujui_oleh' => auth()->id(),
+                'disetujui_oleh' => Auth::id(),
                 'catatan_admin' => $data['catatan_admin'] ?? null,
                 'disetujui_at' => now(),
                 'dikunci_at' => $poktan->dikunci_at ?? now(),
@@ -129,15 +130,15 @@ class PoktanController extends Controller
         });
 
         return redirect()->route('admin.poktan.kelola', $poktan)
-            ->with('success', 'Poktan "' . $poktan->nama_kelompok . '" disetujui (SK: ' . $poktan->fresh()->nomor_sk . ') dan otomatis dikirim ke Kepala UPTD untuk TTD.');
+            ->with('success', 'Poktan "'.$poktan->nama_kelompok.'" disetujui (SK: '.$poktan->fresh()->nomor_sk.') dan otomatis dikirim ke Kepala UPTD untuk TTD.');
     }
 
     /** Tahapan TTD SK Pengukuhan ke Kepala UPTD & Penerbitan ke Petani */
-    public function tahap(Request $request, Poktan$poktan): RedirectResponse
+    public function tahap(Request $request, Poktan $poktan): RedirectResponse
     {
         abort_unless($poktan->status === 'disetujui', 403);
 
-        $aksi =$request->validate([
+        $aksi = $request->validate([
             'aksi' => ['required', 'in:kirim_kepala,kirim_petani'],
         ])['aksi'];
 
@@ -149,7 +150,7 @@ class PoktanController extends Controller
             return back()->with('success', 'SK Pengukuhan dikirim ke Kepala UPTD untuk ditandatangani.');
         }
 
-        abort_unless($poktan->ttd_kembali_at && !$poktan->diserahkan_at, 403);
+        abort_unless($poktan->ttd_kembali_at && ! $poktan->diserahkan_at, 403);
 
         $poktan->update(['diserahkan_at' => now()]);
 
@@ -188,7 +189,7 @@ class PoktanController extends Controller
 
         if (($jumlahAktif + count($daftarInput)) > $maksAnggota) {
             return back()->withErrors([
-                'anggota' => 'Total anggota akan melebihi batas maksimal (' . $maksAnggota . ' orang). Sisa kuota: ' . max(0, $maksAnggota - $jumlahAktif) . ' orang.',
+                'anggota' => 'Total anggota akan melebihi batas maksimal ('.$maksAnggota.' orang). Sisa kuota: '.max(0, $maksAnggota - $jumlahAktif).' orang.',
             ])->withInput();
         }
 
@@ -246,19 +247,19 @@ class PoktanController extends Controller
             $this->hitungUlang($poktan);
         });
 
-        return redirect()->to(route('admin.poktan.kelola', $poktan) . '#anggota')
-            ->with('success', count($daftarInput) . ' anggota berhasil ditambahkan sekaligus (dibantu petugas).');
+        return redirect()->to(route('admin.poktan.kelola', $poktan).'#anggota')
+            ->with('success', count($daftarInput).' anggota berhasil ditambahkan sekaligus (dibantu petugas).');
     }
 
     /** Edit data & berkas anggota yang sudah terdaftar sebelum poktan disetujui */
-    public function updateAnggota(Request $request, Poktan $poktan, PoktanAnggota$anggota): RedirectResponse
+    public function updateAnggota(Request $request, Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless(
-            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int)$poktan->id,
+            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int) $poktan->id,
             403
         );
 
-        $data =$request->validate([
+        $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'nik' => ['required', 'digits:16'],
             'nomor_kk' => ['required', 'digits:16'],
@@ -278,28 +279,30 @@ class PoktanController extends Controller
         ]);
 
         // Cek duplikat NIK di poktan yang sama (kecuali dirinya sendiri)
-        if ($poktan->anggota()->where('nik', $data['nik'])->where('id', '!=',$anggota->id)->where('status', '!=', 'nonaktif')->exists()) {
-            return back()->with('error', 'NIK ' . $data['nik'] . ' sudah dipakai anggota lain di poktan ini.');
+        if ($poktan->anggota()->where('nik', $data['nik'])->where('id', '!=', $anggota->id)->where('status', '!=', 'nonaktif')->exists()) {
+            return back()->with('error', 'NIK '.$data['nik'].' sudah dipakai anggota lain di poktan ini.');
         }
 
         // Cek duplikat NIK di poktan lain
-        $dipakaiLain = PoktanAnggota::where('nik',$data['nik'])
+        $dipakaiLain = PoktanAnggota::where('nik', $data['nik'])
             ->where('poktan_id', '!=', $poktan->id)
             ->where('status', '!=', 'nonaktif')
-            ->whereHas('poktan', fn ($q) =>$q->whereIn('status', ['draft', 'diajukan', 'disetujui']))
+            ->whereHas('poktan', fn ($q) => $q->whereIn('status', ['draft', 'diajukan', 'disetujui']))
             ->exists();
 
         if ($dipakaiLain) {
-            return back()->with('error', 'NIK ' . $data['nik'] . ' sudah terdaftar di poktan lain.');
+            return back()->with('error', 'NIK '.$data['nik'].' sudah terdaftar di poktan lain.');
         }
 
         // Ketua tidak bisa diturunkan jika tidak ada ketua lain, dan jabatan ketua tidak boleh ganda
-        if ($anggota->jabatan === 'ketua' &&$data['jabatan'] !== 'ketua') {
+        if ($anggota->jabatan === 'ketua' && $data['jabatan'] !== 'ketua') {
             return back()->with('error', 'Jabatan Ketua tidak bisa diubah langsung. Ubah anggota lain menjadi Ketua terlebih dahulu.');
         }
 
-        if ($data['jabatan'] === 'ketua' && $anggota->jabatan !== 'ketua') {$ketuaLama = $poktan->anggota()->where('jabatan', 'ketua')->where('id', '!=',$anggota->id)->first();
-            if ($ketuaLama) {$ketuaLama->update(['jabatan' => 'anggota']);
+        if ($data['jabatan'] === 'ketua' && $anggota->jabatan !== 'ketua') {
+            $ketuaLama = $poktan->anggota()->where('jabatan', 'ketua')->where('id', '!=', $anggota->id)->first();
+            if ($ketuaLama) {
+                $ketuaLama->update(['jabatan' => 'anggota']);
             }
         }
 
@@ -315,18 +318,20 @@ class PoktanController extends Controller
             }
         }
 
-        $anggota->fill($data);$anggota->status = ($anggota->file_ktp &&$anggota->file_kk && $anggota->file_sppt) ? 'lengkap' : 'menunggu';$anggota->save();
+        $anggota->fill($data);
+        $anggota->status = ($anggota->file_ktp && $anggota->file_kk && $anggota->file_sppt) ? 'lengkap' : 'menunggu';
+        $anggota->save();
 
         $this->hitungUlang($poktan);
 
-        return redirect()->to(route('admin.poktan.kelola', $poktan) . '#anggota')
-            ->with('success', 'Data anggota "' . $anggota->nama . '" berhasil diperbarui.');
+        return redirect()->to(route('admin.poktan.kelola', $poktan).'#anggota')
+            ->with('success', 'Data anggota "'.$anggota->nama.'" berhasil diperbarui.');
     }
 
-    public function hapusAnggota(Poktan $poktan, PoktanAnggota$anggota): RedirectResponse
+    public function hapusAnggota(Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless(
-            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int)$poktan->id,
+            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int) $poktan->id,
             403
         );
 
@@ -334,24 +339,24 @@ class PoktanController extends Controller
             return back()->with('error', 'Ketua tidak dapat dihapus. Tolak pengajuan jika data ketua bermasalah.');
         }
 
-        Storage::disk('local')->delete(array_filter([$anggota->file_ktp, $anggota->file_kk,$anggota->file_sppt]));
-        $nama =$anggota->nama;
+        Storage::disk('local')->delete(array_filter([$anggota->file_ktp, $anggota->file_kk, $anggota->file_sppt]));
+        $nama = $anggota->nama;
         $anggota->delete();
 
         $this->hitungUlang($poktan);
 
-        return redirect()->to(route('admin.poktan.kelola', $poktan) . '#anggota')
-            ->with('success', 'Anggota "' . $nama . '" dihapus.');
+        return redirect()->to(route('admin.poktan.kelola', $poktan).'#anggota')
+            ->with('success', 'Anggota "'.$nama.'" dihapus.');
     }
 
-    public function berkas(Poktan $poktan, PoktanAnggota $anggota, string$jenis)
+    public function berkas(Poktan $poktan, PoktanAnggota $anggota, string $jenis)
     {
-        abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int)$poktan->id, 404);
+        abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int) $poktan->id, 404);
 
-        $path = $anggota->{'file_' .$jenis};
+        $path = $anggota->{'file_'.$jenis};
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path);
+        return response()->file(Storage::disk('local')->path($path));
     }
 
     public function skPreview(Poktan $poktan)
@@ -363,16 +368,14 @@ class PoktanController extends Controller
             'draf' => $poktan->status !== 'disetujui',
         ])
             ->setPaper([0, 0, 609.45, 935.43])
-            ->stream('SK-Poktan-' . $poktan->id . '.pdf');
+            ->stream('SK-Poktan-'.$poktan->id.'.pdf');
     }
-
-    // ------------------------------------------------------------------
 
     private function muat(Poktan $poktan): void
     {
         $poktan->load([
             'desa', 'pengaju',
-            'anggota' => fn ($q) =>$q
+            'anggota' => fn ($q) => $q
                 ->orderByRaw("FIELD(jabatan, 'ketua', 'sekretaris', 'bendahara', 'anggota')")
                 ->orderBy('nama'),
         ]);
@@ -380,7 +383,7 @@ class PoktanController extends Controller
 
     private function hitungUlang(Poktan $poktan): void
     {
-        $aktif =$poktan->anggota()->where('status', '!=', 'nonaktif')->get();
+        $aktif = $poktan->anggota()->where('status', '!=', 'nonaktif')->get();
 
         $poktan->update([
             'jumlah_anggota' => $aktif->count(),
@@ -389,43 +392,46 @@ class PoktanController extends Controller
         ]);
     }
 
-    /** Daftar syarat persetujuan: tiap item berisi label, ok, ket. */
+    /** Daftar syarat persetujuan */
     private function syarat(Poktan $poktan): array
     {
-        $aktif =$poktan->anggota->where('status', '!=', 'nonaktif');
-        $jumlah =$aktif->count();
-        $total = (float)$aktif->sum('luas_lahan_ha');
-        $min = (float) config('uptd.min_luas_poktan_ha', 30);$maks = (int) config('uptd.maks_anggota_poktan', 35);
-        $desa =$poktan->desa;
+        $aktif = $poktan->anggota->where('status', '!=', 'nonaktif');
+        $jumlah = $aktif->count();
+        $total = (float) $aktif->sum('luas_lahan_ha');
+        $min = (float) config('uptd.min_luas_poktan_ha', 30);
+        $maks = (int) config('uptd.maks_anggota_poktan', 35);
+        $desa = $poktan->desa;
         $fmt = fn ($n) => number_format($n, 2, ',', '.');
 
-        $nik =$aktif->pluck('nik')->filter()->all();
-        $ganda =$nik
-            ? PoktanAnggota::whereIn('nik', $nik)->where('poktan_id', '!=',$poktan->id)
-                ->whereHas('poktan', fn ($q) =>$q->where('status', 'disetujui'))->count()
+        $nik = $aktif->pluck('nik')->filter()->all();
+        $ganda = $nik
+            ? PoktanAnggota::whereIn('nik', $nik)->where('poktan_id', '!=', $poktan->id)
+                ->whereHas('poktan', fn ($q) => $q->where('status', 'disetujui'))->count()
             : 0;
 
-        $menunggu =$aktif->where('status', 'menunggu')->count();
-        $tanpaBerkas =$aktif->filter(fn ($a) => !$a->file_ktp || ! $a->file_kk || !$a->file_sppt)->count();
-        $jumlahKetua =$aktif->where('jabatan', 'ketua')->count();
+        $menunggu = $aktif->where('status', 'menunggu')->count();
+        $tanpaBerkas = $aktif->filter(fn ($a) => ! $a->file_ktp || ! $a->file_kk || ! $a->file_sppt)->count();
+        $jumlahKetua = $aktif->where('jabatan', 'ketua')->count();
 
-        if (! $desa) {$desaOk = false;
+        if (! $desa) {
+            $desaOk = false;
             $desaKet = 'Desa belum dipilih';
-        } elseif ($desa->batasHa() === null) {$desaOk = true;
+        } elseif ($desa->batasHa() === null) {
+            $desaOk = true;
             $desaKet = 'Tidak ada batas desa yang berlaku';
         } else {
-            $desaOk = $total <=$desa->sisaHa();
-            $desaKet =$fmt($total) . ' ha dari sisa ' .$fmt($desa->sisaHa()) . ' ha' . ($desa->memakaiBatasBawaan() ? ' (batas sementara)' : '');
+            $desaOk = $total <= $desa->sisaHa();
+            $desaKet = $fmt($total).' ha dari sisa '.$fmt($desa->sisaHa()).' ha'.($desa->memakaiBatasBawaan() ? ' (batas sementara)' : '');
         }
 
         return [
-            ['label' => 'Tepat 1 ketua', 'ok' => $jumlahKetua === 1, 'ket' =>$jumlahKetua . ' ketua'],
-            ['label' => 'Jumlah anggota maksimal ' . $maks, 'ok' => $jumlah >= 1 &&$jumlah <= $maks, 'ket' =>$jumlah . ' anggota'],
-            ['label' => 'Semua anggota sudah melengkapi data', 'ok' => $menunggu === 0, 'ket' => $menunggu ? $menunggu . ' menunggu diisi' : 'Lengkap'],
-            ['label' => 'Berkas KTP, KK, SPPT lengkap', 'ok' => $tanpaBerkas === 0, 'ket' => $tanpaBerkas ? $tanpaBerkas . ' anggota kurang berkas' : 'Lengkap'],
-            ['label' => 'Total luas minimal ' . $fmt($min) . ' ha', 'ok' => $total >=$min, 'ket' => $fmt($total) . ' ha'],
-            ['label' => 'Tidak melebihi batas luas desa', 'ok' => $desaOk, 'ket' =>$desaKet],
-            ['label' => 'Tidak ada NIK di poktan lain yang disetujui', 'ok' => $ganda === 0, 'ket' => $ganda ? $ganda . ' NIK bentrok' : 'Aman'],
+            ['label' => 'Tepat 1 ketua', 'ok' => $jumlahKetua === 1, 'ket' => $jumlahKetua.' ketua'],
+            ['label' => 'Jumlah anggota maksimal '.$maks, 'ok' => $jumlah >= 1 && $jumlah <= $maks, 'ket' => $jumlah.' anggota'],
+            ['label' => 'Semua anggota sudah melengkapi data', 'ok' => $menunggu === 0, 'ket' => $menunggu ? $menunggu.' menunggu diisi' : 'Lengkap'],
+            ['label' => 'Berkas KTP, KK, SPPT lengkap', 'ok' => $tanpaBerkas === 0, 'ket' => $tanpaBerkas ? $tanpaBerkas.' anggota kurang berkas' : 'Lengkap'],
+            ['label' => 'Total luas minimal '.$fmt($min).' ha', 'ok' => $total >= $min, 'ket' => $fmt($total).' ha'],
+            ['label' => 'Tidak melebihi batas luas desa', 'ok' => $desaOk, 'ket' => $desaKet],
+            ['label' => 'Tidak ada NIK di poktan lain yang disetujui', 'ok' => $ganda === 0, 'ket' => $ganda ? $ganda.' NIK bentrok' : 'Aman'],
         ];
     }
 
@@ -448,6 +454,6 @@ class PoktanController extends Controller
         });
 
         return redirect()->route('admin.poktan.index')
-            ->with('success', 'Data pengajuan poktan "' . $poktan->nama_kelompok . '" dihapus.');
+            ->with('success', 'Data pengajuan poktan "'.$poktan->nama_kelompok.'" dihapus.');
     }
 }

@@ -1,5 +1,5 @@
 <?php
- 
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -15,16 +15,31 @@ class SuratPupuk extends Model
     ];
 
     protected $casts = [
-    'disetujui_at' => 'datetime',
-    'ttd_dikirim_at' => 'datetime',
-    'ttd_kembali_at' => 'datetime',
-    'diserahkan_at' => 'datetime',
+        'disetujui_at' => 'datetime',
+        'ttd_dikirim_at' => 'datetime',
+        'ttd_kembali_at' => 'datetime',
+        'diserahkan_at' => 'datetime',
     ];
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function poktan(): BelongsTo { return $this->belongsTo(Poktan::class); }
-    public function disetujuiOleh(): BelongsTo { return $this->belongsTo(User::class, 'disetujui_oleh'); }
-    public function items(): HasMany { return $this->hasMany(SuratPupukItem::class); }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function poktan(): BelongsTo
+    {
+        return $this->belongsTo(Poktan::class);
+    }
+
+    public function disetujuiOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(SuratPupukItem::class);
+    }
 
     public static function generateNomorSurat(): string
     {
@@ -35,7 +50,6 @@ class SuratPupuk extends Model
             ->whereMonth('disetujui_at', now()->month)
             ->count() + 1;
 
-        return str_pad($urutan, 3, '0', STR_PAD_LEFT) . '/REK-PUPUK/UPTD-WRK/' . $romawi[now()->month] . '/' . now()->year;
+        return str_pad($urutan, 3, '0', STR_PAD_LEFT).'/REK-PUPUK/UPTD-WRK/'.$romawi[now()->month].'/'.now()->year;
     }
-    
 }

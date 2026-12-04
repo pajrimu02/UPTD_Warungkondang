@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\PastikanAkunAktif;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,11 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
-        $middleware->appendToGroup('web', \App\Http\Middleware\PastikanAkunAktif::class);
+        $middleware->alias(['role' => EnsureRole::class]);
+        $middleware->appendToGroup('web', PastikanAkunAktif::class);
 
-      
-        $middleware->redirectUsersTo(fn () => match (auth()->user()?->role) {
+        $middleware->redirectUsersTo(fn () => match (Auth::user()?->role) {
             'admin' => route('admin.dashboard'),
             'ketua', 'kepala' => route('ketua.dashboard'),
             default => route('user.dashboard'),

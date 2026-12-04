@@ -57,11 +57,11 @@ class SuratPupukController extends Controller
             return back()->withErrors(['catatan_admin' => 'Isi alasan penolakan.'])->withInput();
         }
 
-        $pesan = 'Keputusan pengajuan pupuk "' . $suratPupuk->poktan->nama_kelompok . '" disimpan.';
+        $pesan = 'Keputusan pengajuan pupuk "'.$suratPupuk->poktan->nama_kelompok.'" disimpan.';
 
         if ($validated['status'] === 'diproses') {
             if (! $suratPupuk->nomor_surat) {
-                $validated['disetujui_oleh'] = auth()->id();
+                $validated['disetujui_oleh'] = $request->user()->getAuthIdentifier();
                 $validated['disetujui_at'] = now();
                 $validated['nomor_surat'] = SuratPupuk::generateNomorSurat();
             }
@@ -82,7 +82,7 @@ class SuratPupukController extends Controller
 
         return Pdf::loadView('pdf.surat-rekomendasi-pupuk', compact('suratPupuk'))
             ->setPaper(self::F4, 'landscape')
-            ->stream('Surat-Rekomendasi-Pupuk-' . $suratPupuk->id . '.pdf');
+            ->stream('Surat-Rekomendasi-Pupuk-'.$suratPupuk->id.'.pdf');
     }
 
     private function rekap(SuratPupuk $surat): array
@@ -124,7 +124,6 @@ class SuratPupukController extends Controller
         return back()->with('success', 'Surat dikirim ke petani. Status pengajuan kini Diterima.');
     }
 
-   
     public function lembarKerja(SuratPupuk $suratPupuk)
     {
         $suratPupuk->load('user', 'poktan.desa', 'items');
@@ -132,7 +131,7 @@ class SuratPupukController extends Controller
         return Pdf::loadView('admin.surat-pupuk.lembar-kerja', [
             'suratPupuk' => $suratPupuk,
             'rekap' => $this->rekap($suratPupuk),
-        ])->setPaper('a4', 'landscape')->stream('Lembar-Kerja-Pupuk-' . $suratPupuk->id . '.pdf');
+        ])->setPaper('a4', 'landscape')->stream('Lembar-Kerja-Pupuk-'.$suratPupuk->id.'.pdf');
     }
 
     public function uploadSurat(Request $request, SuratPupuk $suratPupuk): RedirectResponse
@@ -165,7 +164,6 @@ class SuratPupukController extends Controller
         $suratPupuk->delete();
 
         return redirect()->route('admin.surat-pupuk.index')
-            ->with('success', 'Pengajuan pupuk "' . $nama . '" dihapus.');
+            ->with('success', 'Pengajuan pupuk "'.$nama.'" dihapus.');
     }
-
 }

@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('pengajuan_solars', function (Blueprint $table) {
@@ -29,7 +30,7 @@ return new class extends Migration {
             $table->text('keterangan_tambahan')->nullable();
 
             $table->enum('status', ['diajukan', 'diverifikasi', 'disetujui', 'ditolak'])
-                  ->default('diajukan');
+                ->default('diajukan');
             $table->text('catatan_admin')->nullable();
 
             $table->timestamps();

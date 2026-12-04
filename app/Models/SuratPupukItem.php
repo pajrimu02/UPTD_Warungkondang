@@ -1,5 +1,7 @@
 <?php
+
 // app/Models/SuratPupukItem.php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -14,5 +16,8 @@ class SuratPupukItem extends Model
 
     protected $casts = ['musim' => 'array', 'tanggal_lahir' => 'date'];
 
-    public function suratPupuk(): BelongsTo { return $this->belongsTo(SuratPupuk::class); }
+    public function suratPupuk(): BelongsTo
+    {
+        return $this->belongsTo(SuratPupuk::class);
+    }
 }

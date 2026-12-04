@@ -31,7 +31,7 @@ class ProfilAdminController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name'  => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
             'no_hp' => ['nullable', 'string', 'max:25'],
         ]);
@@ -45,10 +45,10 @@ class ProfilAdminController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password'         => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ], [
             'current_password.current_password' => 'Password saat ini tidak sesuai.',
-            'password.confirmed'                => 'Konfirmasi password baru tidak cocok.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
 
         $request->user()->update([

@@ -78,6 +78,6 @@ class Poktan extends Model
             ->whereMonth('disetujui_at', now()->month)
             ->count() + 1;
 
-        return str_pad($urutan, 3, '0', STR_PAD_LEFT) . '/SK-POKTAN/UPTD-WRK/' . $romawi[now()->month] . '/' . now()->year;
+        return str_pad($urutan, 3, '0', STR_PAD_LEFT).'/SK-POKTAN/UPTD-WRK/'.$romawi[now()->month].'/'.now()->year;
     }
 }
