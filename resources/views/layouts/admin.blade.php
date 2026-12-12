@@ -31,7 +31,7 @@
         ['Dashboard', 'Dashboard', 'bi-grid-1x2', 'bi-grid-1x2-fill', route('admin.dashboard'), 'admin.dashboard'],
         ['Pengelolaan Surat', 'Surat', 'bi-file-earmark-text', 'bi-file-earmark-text-fill', route('admin.surat-pengajuan.index'), 'admin.surat-*'],
         ['Kelompok Tani', 'Poktan', 'bi-diagram-3', 'bi-diagram-3-fill', route('admin.poktan.index'), 'admin.poktan.*'],
-        ['Kritik & Saran', 'Saran', 'bi-chat-square-text', 'bi-chat-square-text-fill', route('admin.kritiksaran.index'), 'admin.kritiksaran.*'],
+    //['Kritik & Saran', 'Saran', 'bi-chat-square-text', 'bi-chat-square-text-fill', route('admin.kritiksaran.index'), 'admin.kritiksaran.*'],
         ['Akun Petani', 'Petani', 'bi-people', 'bi-people-fill', route('admin.petani.index'), 'admin.petani.*'],
     ];
 @endphp
