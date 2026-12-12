@@ -5,24 +5,16 @@
 @section('content')
 
     @php
-        $s =$suratPupuk;
-        $input = 'w-full rounded-lg border border-[#E1DCC9] px-3 py-2 text-sm';
+        $s = $suratPupuk;
+        $input = 'w-full rounded-lg border border-[#E1DCC9] px-3 py-2 text-sm focus:outline-none focus:border-[#2D6A4F] focus:ring-2 focus:ring-[#2D6A4F]/20';
         $langkah = [
             ['Disetujui & nomor surat terbit', $s->nomor_surat ? $s->disetujui_at : null],
             ['Dikirim ke Kasubbag TU untuk tanda tangan', $s->ttd_dikirim_at],
             ['Ditandatangani Kasubbag TU, scan diterima admin', $s->ttd_kembali_at],
             ['Dikirim ke petani (status Diterima)', $s->diserahkan_at],
         ];
-
-        $statusSekarang = old('status', ($s->status === 'diterima' && !$s->diserahkan_at) ? 'diproses' : $s->status);$opsiStatus = [
-            'diajukan' => 'Diajukan (belum diperiksa)',
-            'diproses' => 'Diproses (setujui & kirim TTD ke Kasubbag TU)',
-            'ditolak' => 'Ditolak',
-        ];
-        if ($s->diserahkan_at) {$opsiStatus['diterima'] = 'Diterima (surat sudah dikirim ke petani)';
-        }
-
-        $tahapTerbuka = in_array($s->status, ['diproses', 'diterima'], true) &&$s->nomor_surat;
+        $nilaiProses = $s->diserahkan_at ? 'diterima' : 'diproses';
+        $tahapTerbuka = in_array($s->status, ['diproses', 'diterima'], true) && $s->nomor_surat;
     @endphp
 
     <x-tombol-kembali :href="route('admin.surat-pupuk.index')" />
@@ -30,7 +22,7 @@
     <div class="flex items-center justify-between gap-3 flex-wrap mb-6">
         <div>
             <h1 class="text-2xl font-semibold text-[#1B4332]">Kelola Pengajuan</h1>
-            <p class="text-sm text-[#5C6B62]">{{ $s->poktan->nama_kelompok }} · {{$s->items_count }} petani</p>
+            <p class="text-sm text-[#5C6B62]">{{ $s->poktan->nama_kelompok }} · {{ $s->items_count }} petani</p>
         </div>
         <a href="{{ route('admin.surat-pupuk.show', $s) }}" class="text-sm border border-[#E1DCC9] text-[#1B4332] rounded-full px-4 py-2 hover:border-[#2D6A4F]">
             <i class="bi bi-eye"></i> Lihat Detail
@@ -58,7 +50,13 @@
     @endif
 
     @if ($errors->any())
-        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $errors->first() }}</div>
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <ul class="list-disc ml-4 space-y-0.5">
+                @foreach ($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -66,37 +64,54 @@
 
             {{-- 1. Keputusan --}}
             <div class="bg-white border border-[#E1DCC9] rounded-2xl p-6">
-                <h3 class="font-semibold text-[#1B4332] mb-4">1. Keputusan</h3>
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
+                    <h3 class="font-semibold text-[#1B4332]">1. Keputusan</h3>
+                    @include('admin._badge', ['status' => $s->status])
+                </div>
 
-                <form method="POST" action="{{ route('admin.surat-pupuk.update', $s) }}" class="space-y-4">
+                <form id="form-keputusan-pupuk" method="POST" action="{{ route('admin.surat-pupuk.update', $s) }}" class="space-y-4">
                     @csrf @method('PUT')
 
-                    <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm mb-1">Status</label>
-                            <select name="status" class="{{ $input }}">
-                                @foreach ($opsiStatus as $nilai =>$label)
-                                    <option value="{{ $nilai }}" @selected($statusSekarang === $nilai)>{{$label }}</option>
-                                @endforeach
-                            </select>
-                            <p class="text-xs text-[#5C6B62] mt-1">Pilih "Diproses" lalu simpan untuk menerbitkan nomor & meneruskan ke Kasubbag TU.</p>
-                        </div>
-                        <div>
-                            <label class="block text-sm mb-1">Nomor Surat</label>
-                            @if ($s->nomor_surat)
-                                <div class="{{ $input }} bg-[#F5F3EC] text-[#1B4332] font-medium">{{ $s->nomor_surat }}</div>
-                            @else
-                                <div class="{{ $input }} border-dashed text-[#8C9086] italic">Dibuat otomatis saat "Diproses"</div>
-                            @endif
-                        </div>
+                    <div>
+                        <label class="block text-sm mb-1">Nomor Surat</label>
+                        @if ($s->nomor_surat)
+                            <div class="{{ $input }} bg-[#F5F3EC] text-[#1B4332] font-medium">{{ $s->nomor_surat }}</div>
+                        @else
+                            <div class="{{ $input }} border-dashed text-[#8C9086] italic">Dibuat otomatis saat tombol "Proses" diklik</div>
+                        @endif
                     </div>
 
                     <div>
-                        <label class="block text-sm mb-1">Catatan Admin <span class="text-[#5C6B62]">(wajib jika ditolak, opsional jika disetujui)</span></label>
-                        <textarea name="catatan_admin" rows="3" placeholder="Tulis catatan atau alasan penolakan untuk pengurus poktan..." class="{{ $input }}">{{ old('catatan_admin', $s->catatan_admin) }}</textarea>
+                        <label for="catatan_admin" class="block text-sm mb-1">
+                            Catatan Admin <span class="text-[#5C6B62]">(wajib diisi jika menolak pengajuan, opsional jika diproses)</span>
+                        </label>
+                        <textarea id="catatan_admin" name="catatan_admin" rows="3"
+                                  placeholder="Tulis catatan verifikasi atau alasan penolakan untuk pengurus poktan..."
+                                  class="{{ $input }}">{{ old('catatan_admin', $s->catatan_admin) }}</textarea>
+                        <p id="err-catatan-tolak-pupuk" class="hidden text-xs text-red-600 font-medium mt-1">
+                            <i class="bi bi-exclamation-circle-fill"></i> Catatan admin wajib diisi sebelum menolak pengajuan.
+                        </p>
                     </div>
 
-                    <button type="submit" class="bg-[#1B4332] text-white text-sm px-5 py-2 rounded-full">Simpan Keputusan</button>
+                    <div class="flex items-center gap-3 flex-wrap pt-1">
+                        <button type="submit" name="status" value="{{ $nilaiProses }}"
+                                data-judul="Proses & Terbitkan Nomor Surat?"
+                                data-konfirmasi="Pengajuan pupuk bersubsidi akan disetujui, nomor surat diterbitkan, dan siap diteruskan ke Kasubbag TU untuk tanda tangan."
+                                data-tombol="Ya, Proses Pengajuan" data-tipe="normal" data-ikon="bi-check2-circle"
+                                class="inline-flex items-center gap-2 bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-semibold px-6 py-2.5 rounded-full transition">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>{{ $s->nomor_surat ? 'Simpan & Proses' : 'Proses & Terbitkan Nomor' }}</span>
+                        </button>
+
+                        <button type="submit" name="status" value="ditolak" formnovalidate
+                                data-judul="Tolak Pengajuan Surat Pupuk?"
+                                data-konfirmasi="Pengajuan akan ditandai Ditolak dan catatan admin akan ditampilkan kepada pengurus poktan."
+                                data-tombol="Ya, Tolak Pengajuan" data-tipe="bahaya" data-ikon="bi-x-circle"
+                                class="inline-flex items-center gap-2 border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold px-5 py-2.5 rounded-full transition">
+                            <i class="bi bi-x-circle"></i>
+                            <span>Tolak Pengajuan</span>
+                        </button>
+                    </div>
                 </form>
             </div>
 
@@ -109,7 +124,7 @@
                     <div class="text-sm text-[#8C9086] space-y-1">
                         <p class="italic">Tahap ini belum terbuka. Yang masih kurang:</p>
                         <ul class="list-disc ml-5 text-amber-700">
-                            @if (! in_array($s->status, ['diproses', 'diterima'], true)) <li>Status belum "Diproses". Pilih Diproses lalu simpan keputusan di atas</li> @endif
+                            @if (! in_array($s->status, ['diproses', 'diterima'], true)) <li>Status belum "Diproses". Klik tombol Proses di atas untuk melanjutkan</li> @endif
                             @if (! $s->nomor_surat) <li>Nomor surat belum terbit</li> @endif
                         </ul>
                     </div>
@@ -124,7 +139,7 @@
                     </div>
 
                     <ol class="space-y-3 mb-5">
-                        @foreach ($langkah as [$teks,$waktu])
+                        @foreach ($langkah as [$teks, $waktu])
                             <li class="flex items-center gap-3 text-sm">
                                 <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 {{ $waktu ? 'bg-emerald-100 text-emerald-700' : 'bg-[#F5F3EC] text-[#8C9086]' }}">
                                     <i class="bi {{ $waktu ? 'bi-check-lg' : 'bi-circle' }}"></i>
@@ -136,9 +151,14 @@
                     </ol>
 
                     @if (! $s->ttd_dikirim_at)
-                        <form method="POST" action="{{ route('admin.surat-pupuk.tahap', $s) }}">
+                        <form method="POST" action="{{ route('admin.surat-pupuk.tahap', $s) }}"
+                              data-judul="Kirim ke Kasubbag TU?"
+                              data-konfirmasi="Surat rekomendasi pupuk akan diteruskan ke Kasubbag TU untuk proses tanda tangan basah."
+                              data-tombol="Ya, Kirim" data-tipe="normal">
                             @csrf <input type="hidden" name="aksi" value="kirim_ketua">
-                            <button class="bg-[#1B4332] text-white text-sm px-5 py-2 rounded-full"><i class="bi bi-send"></i> Kirim ke Kasubbag TU</button>
+                            <button type="submit" class="bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-semibold px-5 py-2.5 rounded-full transition">
+                                <i class="bi bi-send"></i> Kirim ke Kasubbag TU
+                            </button>
                         </form>
 
                     @elseif (! $s->ttd_kembali_at)
@@ -146,10 +166,14 @@
                             <i class="bi bi-hourglass-split"></i> Menunggu Kasubbag TU mengunggah scan surat yang sudah ditandatangani.
                         </div>
                         <p class="text-xs text-[#5C6B62] mb-2">Jika scan diterima dengan cara lain, unggah sendiri:</p>
-                        <form method="POST" action="{{ route('admin.surat-pupuk.upload-surat', $s) }}" enctype="multipart/form-data" class="flex items-center gap-3">
+                        <form method="POST" action="{{ route('admin.surat-pupuk.upload-surat', $s) }}" enctype="multipart/form-data"
+                              data-judul="Unggah Scan Surat Bertanda Tangan?"
+                              data-konfirmasi="Pastikan berkas scan surat rekomendasi yang diunggah sudah ditandatangani dan terbaca jelas."
+                              data-tombol="Ya, Unggah" data-tipe="normal"
+                              class="flex items-center gap-3">
                             @csrf
-                            <input type="file" name="file_surat_resmi" accept=".pdf,.jpg,.jpeg,.png,image/*" class="text-sm flex-1">
-                            <button type="submit" class="border border-[#E1DCC9] text-[#1B4332] text-sm px-4 py-2 rounded-full shrink-0">Unggah</button>
+                            <input type="file" name="file_surat_resmi" required accept=".pdf,.jpg,.jpeg,.png,image/*" class="text-sm flex-1">
+                            <button type="submit" class="border border-[#E1DCC9] text-[#1B4332] hover:border-[#2D6A4F] text-sm font-medium px-4 py-2 rounded-full shrink-0">Unggah</button>
                         </form>
 
                     @elseif (! $s->diserahkan_at)
@@ -159,18 +183,27 @@
                                 <a href="{{ asset('storage/'.$s->file_surat_resmi) }}" target="_blank" class="underline font-medium ml-1">Lihat scan</a>
                             @endif
                         </div>
-                        <form method="POST" action="{{ route('admin.surat-pupuk.tahap', $s) }}">
+                        <form method="POST" action="{{ route('admin.surat-pupuk.tahap', $s) }}"
+                              data-judul="Kirim Surat ke Petani?"
+                              data-konfirmasi="Status pengajuan akan berubah menjadi Diterima dan petani dapat langsung mengunduh surat rekomendasi."
+                              data-tombol="Ya, Kirim ke Petani" data-tipe="normal">
                             @csrf <input type="hidden" name="aksi" value="serahkan">
-                            <button class="bg-emerald-700 text-white text-sm px-6 py-2.5 rounded-full"><i class="bi bi-send-check"></i> Kirim ke Petani</button>
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-6 py-2.5 rounded-full transition">
+                                <i class="bi bi-send-check"></i> Kirim ke Petani
+                            </button>
                         </form>
                         <p class="text-xs text-[#5C6B62] mt-2">Setelah dikirim, status berubah menjadi Diterima dan petani bisa mengunduh surat.</p>
 
                         <details class="mt-4 text-sm">
                             <summary class="cursor-pointer text-[#5C6B62]">Scan kurang jelas? Ganti scan</summary>
-                            <form method="POST" action="{{ route('admin.surat-pupuk.upload-surat', $s) }}" enctype="multipart/form-data" class="flex items-center gap-3 mt-3">
+                            <form method="POST" action="{{ route('admin.surat-pupuk.upload-surat', $s) }}" enctype="multipart/form-data"
+                                  data-judul="Ganti File Scan Surat?"
+                                  data-konfirmasi="File scan lama akan diganti dengan berkas baru yang Anda pilih."
+                                  data-tombol="Ya, Ganti Scan" data-tipe="normal"
+                                  class="flex items-center gap-3 mt-3">
                                 @csrf
-                                <input type="file" name="file_surat_resmi" accept=".pdf,.jpg,.jpeg,.png,image/*" class="text-sm flex-1">
-                                <button type="submit" class="border border-[#E1DCC9] text-[#1B4332] text-sm px-4 py-2 rounded-full shrink-0">Ganti</button>
+                                <input type="file" name="file_surat_resmi" required accept=".pdf,.jpg,.jpeg,.png,image/*" class="text-sm flex-1">
+                                <button type="submit" class="border border-[#E1DCC9] text-[#1B4332] hover:border-[#2D6A4F] text-sm font-medium px-4 py-2 rounded-full shrink-0">Ganti</button>
                             </form>
                         </details>
 
@@ -190,7 +223,7 @@
             <div><p class="text-[#5C6B62]">Desa</p><p class="font-medium">{{ $s->poktan->desa?->nama ?? '—' }}</p></div>
             <div><p class="text-[#5C6B62]">Jumlah Petani</p><p class="font-medium">{{ $s->items_count }}</p></div>
             <div><p class="text-[#5C6B62]">Status</p>@include('admin._badge', ['status' => $s->status])</div>
- 
+
             @if ($s->catatan_admin)
                 <div class="pt-3 border-t border-[#E1DCC9]">
                     <p class="text-[#5C6B62] mb-1">Catatan Admin</p>
@@ -201,5 +234,32 @@
             @endif
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('form-keputusan-pupuk');
+            const catatan = document.getElementById('catatan_admin');
+            const errCatatan = document.getElementById('err-catatan-tolak-pupuk');
+
+            form.addEventListener('submit', function (e) {
+                if (form.dataset.sudahKonfirmasi === '1') return;
+
+                const submitter = e.submitter;
+                if (submitter && submitter.value === 'ditolak') {
+                    if (!catatan.value.trim()) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        errCatatan.classList.remove('hidden');
+                        catatan.classList.add('border-red-500');
+                        catatan.focus();
+                        return;
+                    }
+                }
+
+                errCatatan.classList.add('hidden');
+                catatan.classList.remove('border-red-500');
+            }, true);
+        });
+    </script>
 
 @endsection
