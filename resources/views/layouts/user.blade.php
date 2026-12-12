@@ -31,7 +31,7 @@
         ['Dashboard', 'Dashboard', 'bi-grid-1x2', 'bi-grid-1x2-fill', route('user.dashboard'), 'user.dashboard'],
         ['Poktan', 'Poktan', 'bi-people', 'bi-people-fill', Route::has('user.poktan') ? route('user.poktan') : '#', 'user.poktan*'],
         ['Pengajuan Surat', 'Surat', 'bi-file-earmark-text', 'bi-file-earmark-text-fill', route('user.surat-pengajuan.index'), 'user.surat-*'],
-        ['Kritik & Saran', 'Saran', 'bi-chat-square-text', 'bi-chat-square-text-fill', route('user.kritiksaran.create'), 'user.kritiksaran.*'],
+        //['Kritik & Saran', 'Saran', 'bi-chat-square-text', 'bi-chat-square-text-fill', route('user.kritiksaran.create'), 'user.kritiksaran.*'],
         ['Profil', 'Profil', 'bi-person-circle', 'bi-person-circle', route('user.profil'), 'user.profil*'],
     ];
 @endphp
@@ -223,6 +223,8 @@
         @endforeach
     </ul>
 </nav>
+
+@include('layouts.partials.konfirmasi')
 
 <script>
     (function () {

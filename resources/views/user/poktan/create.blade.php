@@ -15,18 +15,31 @@
 
     @include('user.poktan._stepper', ['aktif' => 1])
 
-    <form method="POST" action="{{ route('user.poktan.store') }}" class="bg-white border border-[#E1DCC9] rounded-2xl p-6 space-y-5">
+    @if ($errors->any())
+        <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3.5 text-sm">
+            <p class="font-medium mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Pengajuan belum tersimpan:</p>
+            <ul class="list-disc ml-5 space-y-0.5 text-xs">
+                @foreach ($errors->all() as $pesan) <li>{{ $pesan }}</li> @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('user.poktan.store') }}"
+          data-judul="Buat Kelompok Tani Baru?"
+          data-konfirmasi="Anda akan terdaftar otomatis sebagai Ketua Poktan dan mendapatkan kode undangan untuk dibagikan ke anggota."
+          data-tombol="Ya, Buat Poktan" data-tipe="normal"
+          class="bg-white border border-[#E1DCC9] rounded-2xl p-6 space-y-5">
         @csrf
 
         <div>
             <label class="block text-sm mb-1.5">Nama Kelompok Tani *</label>
-            <input type="text" name="nama_kelompok" value="{{ old('nama_kelompok') }}" placeholder="mis. Poktan Tani Makmur" class="{{ $inputClass }}">
+            <input type="text" name="nama_kelompok" required minlength="3" maxlength="255" value="{{ old('nama_kelompok') }}" placeholder="mis. Poktan Tani Makmur" class="{{ $inputClass }}">
             @error('nama_kelompok') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm mb-1.5">Desa *</label>
-            <select name="desa_id" class="{{ $inputClass }} bg-white">
+            <select name="desa_id" required class="{{ $inputClass }} bg-white">
                 <option value="">-- Pilih desa --</option>
                 @foreach ($desas as $d)
                     <option value="{{ $d->id }}" @selected(old('desa_id') == $d->id)>
@@ -44,7 +57,7 @@
 
         <div>
             <label class="block text-sm mb-1.5">Alamat / Sekretariat *</label>
-            <textarea name="alamat" rows="3" class="{{ $inputClass }}">{{ old('alamat') }}</textarea>
+            <textarea name="alamat" rows="3" required minlength="5" maxlength="500" class="{{ $inputClass }}">{{ old('alamat') }}</textarea>
             @error('alamat') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 

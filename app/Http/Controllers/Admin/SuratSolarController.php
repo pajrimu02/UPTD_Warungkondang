@@ -35,14 +35,17 @@ class SuratSolarController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:diajukan,diproses,ditolak,diterima'],
-            'alokasi_volume' => ['nullable', 'numeric', 'min:0'],
+            'alokasi_volume' => ['nullable', 'numeric', 'min:1', 'max:10000'],
             'tempat_pengambilan' => ['nullable', 'string', 'max:255'],
             'nomor_penyalur' => ['nullable', 'string', 'max:100'],
             'alamat_penyalur' => ['nullable', 'string', 'max:255'],
             'alat_pembelian' => ['nullable', 'string', 'max:255'],
-            'berlaku_sampai' => ['nullable', 'date'],
+            'berlaku_sampai' => ['nullable', 'date', 'after_or_equal:today'],
             'catatan_admin' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ], [
+            'alokasi_volume.min' => 'Alokasi volume BBM minimal 1 liter.',
+            'berlaku_sampai.after_or_equal' => 'Tanggal berlaku surat tidak boleh sebelum hari ini.',
+        ]); 
 
         if ($validated['status'] === 'diterima' && ! $suratSolar->diserahkan_at) {
             return back()->withErrors(['status' => 'Status "Diterima" terisi otomatis saat surat dikirim ke petani.'])->withInput();

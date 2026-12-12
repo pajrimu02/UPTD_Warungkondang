@@ -75,14 +75,13 @@ class SuratPupukController extends Controller
             return $this->tolak();
         }
 
-        $anggotaIds = $poktan->anggota()
+        $anggotaMap = $poktan->anggota()
             ->where('status', '!=', 'nonaktif')
-            ->pluck('id')
-            ->map(fn ($i) => (string) $i)
-            ->all();
+            ->get()
+            ->keyBy(fn ($a) => (string) $a->id);
 
         $items = collect($request->input('items', []))
-            ->filter(fn ($row, $id) => ! empty($row['include']) && in_array((string) $id, $anggotaIds, true))
+            ->filter(fn ($row, $id) => ! empty($row['include']) && $anggotaMap->has((string) $id))
             ->all();
         $request->merge(['items' => $items]);
 
@@ -94,33 +93,95 @@ class SuratPupukController extends Controller
         $validPenyuluh = collect(config('uptd.penyuluh', []))->pluck('nama')->all();
         $kiosList = collect(config('kios_pupuk', []));
 
-        $data = $request->validate([
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'nama_penyuluh' => ['required', 'string', 'max:255', Rule::in($validPenyuluh)],
-            'kode_desa' => 'nullable|string|max:20',
-            'kode_kios' => 'nullable|string|max:255',
-            'nama_kios' => ['nullable', 'string', 'max:255', Rule::in($kiosList->pluck('nama')->all())],
-            'gapoktan' => 'nullable|string|max:255',
+            'kode_desa' => ['nullable', 'string', 'max:20'],
+            'kode_kios' => ['nullable', 'string', 'max:255'],
+            'nama_kios' => ['required', 'string', 'max:255', Rule::in($kiosList->pluck('nama')->all())],
+            'gapoktan' => ['nullable', 'string', 'max:255'],
 
-            'items' => 'required|array|min:1',
-            'items.*.nama_petani' => 'required|string|max:255',
-            'items.*.nik' => 'required|digits:16',
-            'items.*.tempat_lahir' => 'required|string|max:255',
-            'items.*.tanggal_lahir' => 'required|date|before:today',
-            'items.*.nama_ibu_kandung' => 'required|string|max:255',
-            'items.*.alamat' => 'required|string|max:500',
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.nama_petani' => ['required', 'string', 'max:255'],
+            'items.*.nik' => ['required', 'digits:16'],
+            'items.*.tempat_lahir' => ['required', 'string', 'max:255'],
+            'items.*.tanggal_lahir' => ['required', 'date', 'before:today'],
+            'items.*.nama_ibu_kandung' => ['required', 'string', 'max:255'],
+            'items.*.alamat' => ['required', 'string', 'max:500'],
             'items.*.subsektor' => ['required', 'in:Tanaman Pangan,Hortikultura,Perkebunan,Peternakan,Petambak'],
-            'items.*.musim' => 'required|array|size:3',
-            'items.*.musim.*.komoditas' => 'nullable|string|max:100',
-            'items.*.musim.*.luas' => 'nullable|numeric|min:0',
-            'items.*.musim.*.urea' => 'nullable|numeric|min:0',
-            'items.*.musim.*.npk' => 'nullable|numeric|min:0',
-            'items.*.musim.*.npk_formula' => 'nullable|numeric|min:0',
-            'items.*.musim.*.organik' => 'nullable|numeric|min:0',
-            'items.*.musim.*.za' => 'nullable|numeric|min:0',
+            'items.*.musim' => ['required', 'array', 'size:3'],
+            'items.*.musim.*.komoditas' => ['nullable', 'string', 'max:100'],
+            'items.*.musim.*.luas' => ['nullable', 'numeric', 'min:0', 'max:9999'],
+            'items.*.musim.*.urea' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'items.*.musim.*.npk' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'items.*.musim.*.npk_formula' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'items.*.musim.*.organik' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'items.*.musim.*.za' => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ], [
-            'items.required' => 'Pilih minimal satu petani.',
-            'items.*.nik.digits' => 'NIK harus 16 digit angka.',
+            'nama_penyuluh.required' => 'Nama Penyuluh (PPL) wajib dipilih.',
+            'nama_kios.required' => 'Nama Kios Pengecer wajib dipilih.',
+            'items.required' => 'Centang minimal satu anggota petani untuk diajukan.',
+            'items.*.nama_petani.required' => 'Nama petani wajib diisi.',
+            'items.*.nik.required' => 'NIK petani wajib diisi.',
+            'items.*.nik.digits' => 'NIK harus tepat 16 digit angka.',
+            'items.*.tempat_lahir.required' => 'Tempat lahir petani wajib diisi.',
+            'items.*.tanggal_lahir.required' => 'Tanggal lahir petani wajib diisi.',
+            'items.*.tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'items.*.nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
+            'items.*.alamat.required' => 'Alamat petani wajib diisi.',
         ]);
+
+        // Validasi logika e-RDKK per petani yang dicentang
+        $validator->after(function ($v) use ($items, $anggotaMap) {
+            foreach ($items as $anggotaId => $row) {
+                $anggota = $anggotaMap->get((string) $anggotaId);
+                $nama = $row['nama_petani'] ?? $anggota?->nama ?? 'Petani';
+                $batasLahan = (float) ($anggota?->luas_lahan_ha ?? 0);
+                $adaMusimTerisi = false;
+
+                foreach ([0, 1, 2] as $m) {
+                    $musim = $row['musim'][$m] ?? [];
+                    $komoditas = trim((string) ($musim['komoditas'] ?? ''));
+                    $luas = (float) ($musim['luas'] ?? 0);
+                    $totalPupuk = (float) ($musim['urea'] ?? 0)
+                        + (float) ($musim['npk'] ?? 0)
+                        + (float) ($musim['npk_formula'] ?? 0)
+                        + (float) ($musim['organik'] ?? 0)
+                        + (float) ($musim['za'] ?? 0);
+
+                    $adaIsianDiMusimIni = $komoditas !== '' || $totalPupuk > 0;
+
+                    if (! $adaIsianDiMusimIni) {
+                        continue;
+                    }
+
+                    $labelMusim = 'Musim Tanam ' . ($m + 1);
+
+                    if ($komoditas === '') {
+                        $v->errors()->add("items.$anggotaId.musim.$m.komoditas", "{$nama} ({$labelMusim}): Komoditas wajib diisi jika mengajukan pupuk.");
+                    }
+
+                    if ($luas <= 0) {
+                        $v->errors()->add("items.$anggotaId.musim.$m.luas", "{$nama} ({$labelMusim}): Luas tanam (Ha) wajib lebih dari 0.");
+                    } elseif ($batasLahan > 0 && $luas > $batasLahan) {
+                        $v->errors()->add("items.$anggotaId.musim.$m.luas", "{$nama} ({$labelMusim}): Luas tanam ({$luas} ha) melebihi luas lahan SPPT anggota ({$batasLahan} ha).");
+                    }
+
+                    if ($totalPupuk <= 0) {
+                        $v->errors()->add("items.$anggotaId.musim.$m.urea", "{$nama} ({$labelMusim}): Isi minimal satu jenis kebutuhan pupuk (kg) > 0.");
+                    }
+
+                    if ($komoditas !== '' && $luas > 0 && $totalPupuk > 0) {
+                        $adaMusimTerisi = true;
+                    }
+                }
+
+                if (! $adaMusimTerisi) {
+                    $v->errors()->add("items.$anggotaId.include", "{$nama}: Wajib mengisi minimal 1 Musim Tanam lengkap (Komoditas, Luas Tanam > 0, dan jumlah pupuk > 0).");
+                }
+            }
+        });
+
+        $data = $validator->validate();
 
         $kiosDipilih = $kiosList->firstWhere('nama', $data['nama_kios'] ?? null);
         $data['kode_kios'] = $kiosDipilih['kode'] ?? null;

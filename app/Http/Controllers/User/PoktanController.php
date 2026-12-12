@@ -75,11 +75,20 @@ class PoktanController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
-            'nama_kelompok' => ['required', 'string', 'max:255',
-                Rule::unique('poktans', 'nama_kelompok')->where(fn ($q) => $q->whereIn('status', ['diajukan', 'disetujui']))],
-            'desa_id' => ['required', 'exists:desas,id'],
-            'alamat' => ['required', 'string', 'max:500'],
-        ]);
+          'nama_kelompok' => [
+              'required', 'string', 'min:3', 'max:255',
+              Rule::unique('poktans', 'nama_kelompok')->where(fn ($q) => $q->whereIn('status', ['draft', 'diajukan', 'disetujui'])),
+          ],
+          'desa_id' => ['required', 'exists:desas,id'],
+          'alamat' => ['required', 'string', 'min:5', 'max:500'],
+      ], [
+          'nama_kelompok.required' => 'Nama Kelompok Tani wajib diisi.',
+          'nama_kelompok.min' => 'Nama Kelompok Tani minimal 3 karakter.',
+          'nama_kelompok.unique' => 'Nama Kelompok Tani sudah terdaftar atau sedang diajukan.',
+          'desa_id.required' => 'Pilih desa lokasi kelompok tani.',
+          'alamat.required' => 'Alamat sekretariat wajib diisi.',
+          'alamat.min' => 'Alamat sekretariat terlalu singkat.',
+      ]);
 
         $poktan = DB::transaction(function () use ($data, $user) {
             $poktan = Poktan::create($data + [
@@ -384,7 +393,23 @@ class PoktanController extends Controller
             'file_ktp' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'file_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'file_sppt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
-        ]);
+        ], [
+          'nama.required' => 'Nama lengkap wajib diisi.',
+          'nomor_kk.required' => 'Nomor KK wajib diisi.',
+          'nomor_kk.digits' => 'Nomor KK harus tepat 16 digit angka.',
+          'nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
+          'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
+          'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+          'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+          'no_hp.required' => 'Nomor HP/WA wajib diisi.',
+          'no_hp.digits_between' => 'Nomor HP/WA harus 10–15 digit angka tanpa spasi.',
+          'alamat.required' => 'Alamat lengkap wajib diisi.',
+          'luas_lahan_ha.required' => 'Luas lahan sawah sesuai SPPT wajib diisi.',
+          'luas_lahan_ha.min' => 'Luas lahan minimal 0,01 ha.',
+          'file_ktp.required' => 'Berkas KTP wajib diunggah.',
+          'file_kk.required' => 'Berkas Kartu Keluarga (KK) wajib diunggah.',
+          'file_sppt.required' => 'Berkas SPPT Sawah wajib diunggah.',
+      ]);
 
         $berkasTersimpan = false;
         foreach (['file_ktp', 'file_kk', 'file_sppt'] as $f) {

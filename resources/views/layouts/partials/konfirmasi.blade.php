@@ -1,5 +1,35 @@
+<div id="konfirmasi" class="hidden fixed inset-0 z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="konfirmasi-judul">
+    <div id="konfirmasi-latar" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+
+    <div class="relative z-10 w-full max-w-md bg-white border border-[#E1DCC9] rounded-3xl p-6 shadow-2xl">
+        <div class="flex items-start gap-4">
+            <div id="konfirmasi-ikon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl bg-[#EAF2EC] text-[#1B4332] shrink-0">
+                <i class="bi bi-send"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <h3 id="konfirmasi-judul" class="text-base font-semibold text-[#14231C]">Konfirmasi</h3>
+                <p id="konfirmasi-isi" class="text-sm text-[#5C6B62] mt-1.5 leading-relaxed">Lanjutkan tindakan ini?</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-6">
+            <button type="button" id="konfirmasi-batal"
+                    class="flex-1 px-4 py-3 rounded-xl border border-[#E1DCC9] text-sm font-semibold text-[#5C6B62] hover:bg-[#F5F3EC] transition">
+                Batal
+            </button>
+            <button type="button" id="konfirmasi-ya"
+                    class="flex-1 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-[#1B4332] hover:bg-[#153629] transition disabled:opacity-60">
+                Ya, Lanjutkan
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     (function () {
+        if (window.__konfirmasiGlobalAktif) return;
+        window.__konfirmasiGlobalAktif = true;
+
         var modal = document.getElementById('konfirmasi');
         if (!modal) return;
 
@@ -57,7 +87,6 @@
             submitterTertunda = null;
         }
 
-        // Tangkap submit dari form maupun tombol submit yang memiliki data-konfirmasi
         document.addEventListener('submit', function (e) {
             var form = e.target;
             var submitter = e.submitter || null;
@@ -67,15 +96,12 @@
                 (submitter && submitter.hasAttribute('data-konfirmasi'));
             if (!punyaKonfirmasi) return;
 
-            // Sudah dikonfirmasi lewat modal -> biarkan lanjut terkirim
             if (form.dataset.sudahKonfirmasi === '1') {
-                delete form.dataset.sudahKonfirmasi;
                 return;
             }
 
             e.preventDefault();
 
-            // Cek validasi HTML5 (required, dll.) sebelum memunculkan modal
             if (!form.checkValidity()) {
                 form.reportValidity();
                 return;
@@ -89,12 +115,16 @@
             ya.disabled = true;
             ya.textContent = 'Memproses...';
 
-            formTertunda.dataset.sudahKonfirmasi = '1';
-            if (typeof formTertunda.requestSubmit === 'function') {
-                formTertunda.requestSubmit(submitterTertunda);
-            } else {
-                formTertunda.submit();
+            if (submitterTertunda && submitterTertunda.name) {
+                var hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = submitterTertunda.name;
+                hidden.value = submitterTertunda.value;
+                formTertunda.appendChild(hidden);
             }
+
+            formTertunda.dataset.sudahKonfirmasi = '1';
+            HTMLFormElement.prototype.submit.call(formTertunda);
         });
 
         batal.addEventListener('click', tutup);

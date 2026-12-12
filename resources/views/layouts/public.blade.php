@@ -9,13 +9,31 @@
 </head>
 <body class="bg-[#F5F3EC] text-[#14231C] overflow-x-hidden">
 
+    @php
+        $tujuanAkun = null;
+        $inisial = 'U';
+        if (auth()->check()) {
+            $u = auth()->user();
+            $role = $u->role;
+            $tujuanAkun = match (true) {
+                $role === 'admin' => route('admin.dashboard'),
+                $role === 'ketua' && Route::has('ketua.dashboard') => route('ketua.dashboard'),
+                $role === 'kepala' && Route::has('kepala.dashboard') => route('kepala.dashboard'),
+                Route::has('profile.edit') => route('profile.edit'),
+                default => route('user.dashboard'),
+            };
+            $kata = preg_split('/\s+/', trim($u->name));
+            $inisial = strtoupper(mb_substr($kata[0] ?? 'U', 0, 1) . mb_substr($kata[1] ?? '', 0, 1));
+        }
+    @endphp
+
     <header class="border-b border-[#E1DCC9] bg-[#F5F3EC] sticky top-0 z-50">
         <div class="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
             <a href="{{ route('home') }}" class="flex items-center shrink-0" aria-label="UPTD Pertanian Warungkondang - Beranda">
-    <img src="{{ asset('storage/logo/logo_uptd.png') }}"
-         alt="Logo UPTD Pertanian Warungkondang"
-         class="h-10 md:h-12 w-auto object-contain">
-</a>
+                <img src="{{ asset('storage/logo/logo_uptd.png') }}"
+                     alt="Logo UPTD Pertanian Warungkondang"
+                     class="h-10 md:h-12 w-auto object-contain">
+            </a>
 
             {{-- Nav desktop --}}
             <nav class="hidden md:flex items-center gap-6 text-sm">
@@ -49,19 +67,20 @@
             <div class="flex items-center gap-3">
                 <div class="hidden md:block">
                     @auth
-                        <div class="flex items-center gap-3">
-                            <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('user.dashboard') }}" class="text-sm font-medium text-[#1B4332]">
-                                {{ auth()->user()->name }}
-                            </a>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="bg-[#1B4332] text-white text-sm px-4 py-2 rounded-full">Keluar</button>
-                            </form>
-                        </div>
+                        <a href="{{ $tujuanAkun }}"
+                           title="Buka Profil & Dashboard ({{ auth()->user()->name }})"
+                           aria-label="Profil {{ auth()->user()->name }}"
+                           class="w-10 h-10 rounded-full bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-semibold flex items-center justify-center ring-2 ring-[#E1DCC9] hover:ring-[#2D6A4F] transition shadow-xs">
+                            @if (!empty(auth()->user()->foto))
+                                <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="{{ auth()->user()->name }}" class="w-full h-full rounded-full object-cover">
+                            @else
+                                {{ $inisial }}
+                            @endif
+                        </a>
                     @else
                         <div class="flex items-center gap-3">
-                            <a href="{{ route('login') }}" class="border border-[#1B4332] text-[#1B4332] text-sm px-4 py-2 rounded-full">Masuk</a>
-                            <a href="{{ route('register') }}" class="bg-[#1B4332] text-white text-sm px-4 py-2 rounded-full">Daftar</a>
+                            <a href="{{ route('login') }}" class="border border-[#1B4332] text-[#1B4332] hover:bg-[#EAF2EC] text-sm font-medium px-4 py-2 rounded-full transition">Masuk</a>
+                            <a href="{{ route('register') }}" class="bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-semibold px-4 py-2 rounded-full transition">Daftar</a>
                         </div>
                     @endauth
                 </div>
@@ -93,18 +112,24 @@
                 <a href="{{ route('kritiksaran.publik') }}" class="block py-2 pt-3 border-t border-[#E1DCC9] mt-2">Kritik & Saran</a>
                 <a href="{{ route('hubungi') }}" class="block py-2">Hubungi Kami</a>
 
-                <div class="pt-3">
-                   @auth
-                        <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('user.dashboard') }}" class="block py-2 font-medium text-[#1B4332]">
-                            {{ auth()->user()->name }}
+                <div class="pt-3 border-t border-[#E1DCC9] mt-2">
+                    @auth
+                        <a href="{{ $tujuanAkun }}" class="flex items-center gap-3 py-2">
+                            <span class="w-9 h-9 rounded-full bg-[#1B4332] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                                @if (!empty(auth()->user()->foto))
+                                    <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="{{ auth()->user()->name }}" class="w-full h-full rounded-full object-cover">
+                                @else
+                                    {{ $inisial }}
+                                @endif
+                            </span>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-[#1B4332] truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-xs text-[#5C6B62]">Buka Profil & Dashboard</p>
+                            </div>
                         </a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="w-full text-center bg-[#1B4332] text-white text-sm px-4 py-2 rounded-full mt-2">Keluar</button>
-                        </form>
                     @else
-                        <a href="{{ route('login') }}" class="block w-full text-center border border-[#1B4332] text-[#1B4332] text-sm px-4 py-2 rounded-full">Masuk</a>
-                        <a href="{{ route('register') }}" class="block w-full text-center bg-[#1B4332] text-white text-sm px-4 py-2 rounded-full mt-2">Daftar</a>
+                        <a href="{{ route('login') }}" class="block w-full text-center border border-[#1B4332] text-[#1B4332] text-sm font-medium px-4 py-2 rounded-full">Masuk</a>
+                        <a href="{{ route('register') }}" class="block w-full text-center bg-[#1B4332] text-white text-sm font-semibold px-4 py-2 rounded-full mt-2">Daftar</a>
                     @endauth
                 </div>
             </div>

@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
@@ -38,17 +37,34 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'nik' => ['required', 'digits:16', 'unique:users,nik'],
             'no_hp' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
-            'alamat' => ['required', 'string', 'max:500'],
+            'alamat' => ['required', 'string', 'min:5', 'max:500'],
             'konsumen_pengguna' => ['required', Rule::in(array_keys(self::KONSUMEN))],
             'jenis_usaha' => ['required', 'string', 'max:255'],
-            'nama_kapal' => ['nullable', 'required_if:konsumen_pengguna,usaha_perikanan', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'nama_kapal' => [
+                'nullable',
+                Rule::requiredIf(fn () => in_array($request->input('konsumen_pengguna'), ['usaha_perikanan', 'transportasi_motor_tempel'], true)),
+                'string',
+                'max:100',
+            ],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
-            'nik.digits' => 'NIK harus 16 digit angka.',
-            'nik.unique' => 'NIK sudah terdaftar.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.digits' => 'NIK harus tepat 16 digit angka.',
+            'nik.unique' => 'NIK ini sudah terdaftar pada akun lain.',
+            'no_hp.required' => 'Nomor HP/WA wajib diisi.',
             'no_hp.regex' => 'Format No. HP tidak valid (contoh: 081234567890).',
-            'nama_kapal' => ['nullable', 'required_if:konsumen_pengguna,usaha_perikanan,transportasi_motor_tempel', 'string', 'max:50'],
+            'alamat.required' => 'Alamat lengkap wajib diisi.',
+            'alamat.min' => 'Alamat terlalu singkat, lengkapi kampung/desa.',
+            'konsumen_pengguna.required' => 'Pilih kategori konsumen pengguna.',
+            'jenis_usaha.required' => 'Jenis usaha wajib diisi.',
+            'nama_kapal.required' => 'Nama kapal wajib diisi untuk sektor usaha perikanan / motor tempel.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         // Keanggotaan poktan tidak diatur di sini: lewat kode undangan atau ditetapkan admin
@@ -63,12 +79,13 @@ class RegisteredUserController extends Controller
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
             'role' => 'user',
+            'aktif' => true,
         ]);
 
         event(new Registered($user));
 
-        Auth::login($user);
-
-        return redirect()->route('user.dashboard');
+        return redirect()
+            ->route('login')
+            ->with('status', 'Pendaftaran akun berhasil! Silakan masuk menggunakan email dan password Anda.');
     }
 }

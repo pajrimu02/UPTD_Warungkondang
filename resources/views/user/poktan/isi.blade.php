@@ -25,13 +25,17 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('user.poktan.isi.simpan', $poktan) }}" enctype="multipart/form-data" class="bg-white border border-[#E1DCC9] rounded-2xl p-6 space-y-5">
+    <form method="POST" action="{{ route('user.poktan.isi.simpan', $poktan) }}" enctype="multipart/form-data"
+          data-judul="Simpan Data & Berkas Anggota?"
+          data-konfirmasi="Pastikan biodata, luas lahan SPPT, dan berkas KTP, KK, serta SPPT sudah benar."
+          data-tombol="Ya, Simpan" data-tipe="normal"
+          class="bg-white border border-[#E1DCC9] rounded-2xl p-6 space-y-5">
         @csrf @method('PUT')
 
         <div class="grid sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm mb-1.5">Nama Lengkap *</label>
-                <input type="text" name="nama" value="{{ $nilai('nama') }}" class="{{ $inputClass }}">
+                <input type="text" name="nama" required value="{{ $nilai('nama') }}" class="{{ $inputClass }}">
             </div>
             <div>
                 <label class="block text-sm mb-1.5">NIK <span class="text-[#8C9086] font-normal">(sesuai akun)</span></label>
@@ -39,31 +43,31 @@
             </div>
             <div>
                 <label class="block text-sm mb-1.5">Nomor KK *</label>
-                <input type="text" name="nomor_kk" maxlength="16" inputmode="numeric" value="{{ $nilai('nomor_kk') }}" class="{{ $inputClass }}">
+                <input type="text" name="nomor_kk" required maxlength="16" pattern="[0-9]{16}" title="Nomor KK harus 16 digit angka" inputmode="numeric" value="{{ $nilai('nomor_kk') }}" class="{{ $inputClass }}">
             </div>
             <div>
                 <label class="block text-sm mb-1.5">Nama Ibu Kandung *</label>
-                <input type="text" name="nama_ibu_kandung" value="{{ $nilai('nama_ibu_kandung') }}" class="{{ $inputClass }}">
+                <input type="text" name="nama_ibu_kandung" required value="{{ $nilai('nama_ibu_kandung') }}" class="{{ $inputClass }}">
             </div>
             <div>
                 <label class="block text-sm mb-1.5">Tempat Lahir *</label>
-                <input type="text" name="tempat_lahir" value="{{ $nilai('tempat_lahir') }}" class="{{ $inputClass }}">
+                <input type="text" name="tempat_lahir" required value="{{ $nilai('tempat_lahir') }}" class="{{ $inputClass }}">
             </div>
             <div>
                 <label class="block text-sm mb-1.5">Tanggal Lahir *</label>
-                <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $saya->tanggal_lahir?->format('Y-m-d')) }}" class="{{ $inputClass }}">
+                <input type="date" name="tanggal_lahir" required max="{{ now()->subDay()->format('Y-m-d') }}" value="{{ old('tanggal_lahir', $saya->tanggal_lahir?->format('Y-m-d')) }}" class="{{ $inputClass }}">
             </div>
             <div>
                 <label class="block text-sm mb-1.5">No. HP/WA *</label>
-                <input type="text" name="no_hp" value="{{ $nilai('no_hp') }}" class="{{ $inputClass }}">
+                <input type="text" name="no_hp" required pattern="[0-9]{10,15}" title="Nomor HP harus 10–15 digit angka" inputmode="numeric" value="{{ $nilai('no_hp') }}" class="{{ $inputClass }}">
             </div>
             <div>
                 <label class="block text-sm mb-1.5">Luas Lahan Sawah (ha) sesuai SPPT *</label>
-                <input type="number" step="0.01" min="0.01" name="luas_lahan_ha" value="{{ $nilai('luas_lahan_ha') }}" class="{{ $inputClass }}">
+                <input type="number" step="0.01" min="0.01" max="9999" required name="luas_lahan_ha" value="{{ $nilai('luas_lahan_ha') }}" class="{{ $inputClass }}">
             </div>
             <div class="sm:col-span-2">
                 <label class="block text-sm mb-1.5">Alamat *</label>
-                <input type="text" name="alamat" value="{{ $nilai('alamat') }}" class="{{ $inputClass }}">
+                <input type="text" name="alamat" required value="{{ $nilai('alamat') }}" class="{{ $inputClass }}">
             </div>
         </div>
 
@@ -75,12 +79,13 @@
                         <span class="text-sm text-[#5C6B62] truncate">
                             {{ $label }} {{ $saya->{$field} ? '(sudah diunggah, pilih file baru untuk mengganti)' : '*' }}
                         </span>
-                        <input type="file" name="{{ $field }}" accept=".jpg,.jpeg,.png,.pdf" data-label="{{ $label }}" class="sr-only">
+                        <input type="file" name="{{ $field }}" accept=".jpg,.jpeg,.png,.pdf" {{ $saya->{$field} ? '' : 'required' }} data-label="{{ $label }}" class="sr-only">
                     </label>
                     @if ($saya->{$field})
                         <a href="{{ route('user.poktan.berkas', [$poktan, $saya, $jenis]) }}" target="_blank" class="text-xs text-[#2D6A4F] underline underline-offset-2 mt-1 inline-block">Lihat berkas yang tersimpan</a>
                     @endif
                     <p class="hidden text-xs text-red-600 mt-1" data-galat></p>
+                    @error($field) <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             @endforeach
             <p class="text-xs text-[#8C9086]">JPG, PNG, atau PDF, maksimal 2 MB per berkas. Berkas Anda disimpan privat dan hanya bisa dibuka oleh Anda dan admin UPTD.</p>
@@ -124,5 +129,7 @@
             });
         });
     </script>
+
+    @include('layouts.partials.konfirmasi')
 
 @endsection

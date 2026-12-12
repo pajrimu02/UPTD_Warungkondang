@@ -28,7 +28,7 @@
                 @forelse ($petanis as $p)
                     <tr class="block md:table-row px-5 py-4 md:p-0 hover:bg-[#FAF9F4] {{ $p->aktif ? '' : 'opacity-60' }}">
                         <td class="block md:table-cell md:px-5 md:py-3.5">
-                             <p class="font-medium text-[#14231C]">{{ $p->name }}</p>
+                            <p class="font-medium text-[#14231C]">{{ $p->name }}</p>
                             <p class="text-xs text-[#5C6B62]">{{ $p->email }}</p>
                         </td>
                         <td class="hidden md:table-cell px-3 py-3.5 whitespace-nowrap">{{ $p->nik ?: '—' }}</td>
@@ -53,7 +53,10 @@
                                 </a>
 
                                 <form method="POST" action="{{ route('admin.petani.status', $p) }}"
-                                      onsubmit="return confirm('{{ $p->aktif ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ addslashes($p->name) }}?')">
+                                      data-judul="{{ $p->aktif ? 'Nonaktifkan Akun Petani?' : 'Aktifkan Kembali Akun Petani?' }}"
+                                      data-konfirmasi="{{ $p->aktif ? 'Akun ' . $p->name . ' tidak akan bisa masuk ke sistem sampai diaktifkan kembali oleh admin.' : 'Akun ' . $p->name . ' akan diaktifkan kembali sehingga dapat masuk dan mengajukan layanan.' }}"
+                                      data-tombol="{{ $p->aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
+                                      data-tipe="{{ $p->aktif ? 'bahaya' : 'normal' }}">
                                     @csrf
                                     <button type="submit"
                                             class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border text-xs font-medium transition {{ $p->aktif ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
@@ -74,4 +77,6 @@
 
     <div class="mt-4">{{ $petanis->links() }}</div>
 
-@endsection 
+    @include('layouts.partials.konfirmasi')
+
+@endsection

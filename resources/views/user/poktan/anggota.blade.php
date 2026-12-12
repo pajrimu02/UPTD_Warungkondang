@@ -222,4 +222,6 @@
         });
     </script>
 
+    @include('layouts.partials.konfirmasi')
+
 @endsection

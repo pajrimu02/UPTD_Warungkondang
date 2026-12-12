@@ -27,7 +27,7 @@
                 <a href="{{ route('user.poktan.gabung') }}" class="text-sm text-[#5C6B62] px-4 py-2.5">Bukan ini</a>
                 <form method="POST" action="{{ route('user.poktan.gabung.konfirmasi') }}"
                       data-judul="Gabung ke poktan ini?"
-                      data-konfirmasi="Anda akan menjadi anggota {{ $poktan->nama_kelompok }}."
+                      data-konfirmasi="Anda akan menjadi anggota {{ $poktan->nama_kelompok }} dan wajib melengkapi biodata serta berkas KTP, KK, dan SPPT."
                       data-tombol="Ya, Gabung" data-tipe="normal">
                     @csrf
                     <input type="hidden" name="kode" value="{{ $kode }}">
@@ -41,7 +41,7 @@
         <form method="POST" action="{{ route('user.poktan.gabung.cek') }}" class="bg-white border border-[#E1DCC9] rounded-3xl p-6 md:p-7 max-w-xl">
             @csrf
             <label class="block text-sm mb-1.5">Kode Undangan *</label>
-            <input type="text" name="kode" value="{{ old('kode', $kode) }}" maxlength="10" autocomplete="off" autofocus
+            <input type="text" name="kode" required minlength="6" maxlength="10" value="{{ old('kode', $kode) }}" autocomplete="off" autofocus
                    style="text-transform: uppercase; letter-spacing: .3em;"
                    class="w-full rounded-lg border border-[#E1DCC9] px-3.5 py-3 text-center text-xl font-semibold focus:outline-none focus:border-[#2D6A4F] focus:ring-2 focus:ring-[#2D6A4F]/20"
                    placeholder="ABC123">
@@ -52,5 +52,7 @@
             </button>
         </form>
     @endif
+
+    @include('layouts.partials.konfirmasi')
 
 @endsection

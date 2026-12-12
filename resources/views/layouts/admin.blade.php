@@ -234,6 +234,8 @@
     </ul>
 </nav>
 
+@include('layouts.partials.konfirmasi')
+
 <script>
     (function () {
         const btn = document.getElementById('akun-btn');

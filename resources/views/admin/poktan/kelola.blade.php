@@ -455,6 +455,8 @@
         </div>
     </div>
 
+    @include('layouts.partials.konfirmasi')
+
     <script>
         function toggleEditAnggota(id) {
             const el = document.getElementById('form-edit-' + id);
