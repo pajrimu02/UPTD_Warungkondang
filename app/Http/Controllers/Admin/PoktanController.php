@@ -111,7 +111,7 @@ class PoktanController extends Controller
                 'ttd_dikirim_at' => $poktan->ttd_dikirim_at ?? now(),
             ]);
 
-            // Hubungkan akun yang sudah punya anggota (user_id) atau yang NIK-nya sama
+            // Hubungkan akun user ke tabel relasi poktan_anggotas berdasarkan NIK (3NF)
             $nik = $aktif->pluck('nik')->filter()->all();
             $akunPerNik = User::where('role', 'user')->whereIn('nik', $nik)->pluck('id', 'nik');
 
@@ -120,13 +120,6 @@ class PoktanController extends Controller
                     $a->update(['user_id' => $uid]);
                 }
             }
-
-            $idAkun = $aktif->pluck('user_id')->filter()
-                ->merge($akunPerNik->values())
-                ->push($poktan->diajukan_oleh)
-                ->filter()->unique()->all();
-
-            User::whereIn('id', $idAkun)->update(['poktan_id' => $poktan->id]);
         });
 
         return redirect()->route('admin.poktan.kelola', $poktan)
@@ -164,13 +157,13 @@ class PoktanController extends Controller
 
         $data = $request->validate([
             'anggota' => ['required', 'array', 'min:1'],
-            'anggota.*.nama' => ['required', 'string', 'max:255'],
+            'anggota.*.nama' => ['required', 'string', 'max:100'],
             'anggota.*.nik' => ['required', 'digits:16', 'distinct'],
             'anggota.*.nomor_kk' => ['required', 'digits:16'],
-            'anggota.*.tempat_lahir' => ['required', 'string', 'max:255'],
+            'anggota.*.tempat_lahir' => ['required', 'string', 'max:60'],
             'anggota.*.tanggal_lahir' => ['required', 'date', 'before:today'],
-            'anggota.*.nama_ibu_kandung' => ['required', 'string', 'max:255'],
-            'anggota.*.no_hp' => ['required', 'string', 'max:20'],
+            'anggota.*.nama_ibu_kandung' => ['required', 'string', 'max:100'],
+            'anggota.*.no_hp' => ['required', 'string', 'max:15'],
             'anggota.*.alamat' => ['required', 'string', 'max:500'],
             'anggota.*.luas_lahan_ha' => ['required', 'numeric', 'min:0.01', 'max:9999'],
             'anggota.*.jabatan' => ['required', 'in:ketua,sekretaris,bendahara,anggota'],
@@ -238,7 +231,7 @@ class PoktanController extends Controller
                     'file_ktp' => $paths['file_ktp'],
                     'file_kk' => $paths['file_kk'],
                     'file_sppt' => $paths['file_sppt'],
-                    'status' => 'lengkap',
+                    'status' => 'aktif',
                     'dibantu_petugas' => true,
                     'user_id' => User::where('role', 'user')->where('nik', $item['nik'])->value('id'),
                 ]);
@@ -260,13 +253,13 @@ class PoktanController extends Controller
         );
 
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:100'],
             'nik' => ['required', 'digits:16'],
             'nomor_kk' => ['required', 'digits:16'],
-            'tempat_lahir' => ['required', 'string', 'max:255'],
+            'tempat_lahir' => ['required', 'string', 'max:60'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
-            'nama_ibu_kandung' => ['required', 'string', 'max:255'],
-            'no_hp' => ['required', 'string', 'max:20'],
+            'nama_ibu_kandung' => ['required', 'string', 'max:100'],
+            'no_hp' => ['required', 'string', 'max:15'],
             'alamat' => ['required', 'string', 'max:500'],
             'luas_lahan_ha' => ['required', 'numeric', 'min:0.01', 'max:9999'],
             'jabatan' => ['required', 'in:ketua,sekretaris,bendahara,anggota'],
@@ -319,7 +312,7 @@ class PoktanController extends Controller
         }
 
         $anggota->fill($data);
-        $anggota->status = ($anggota->file_ktp && $anggota->file_kk && $anggota->file_sppt) ? 'lengkap' : 'menunggu';
+        $anggota->status = 'aktif';
         $anggota->save();
 
         $this->hitungUlang($poktan);
@@ -409,8 +402,8 @@ class PoktanController extends Controller
                 ->whereHas('poktan', fn ($q) => $q->where('status', 'disetujui'))->count()
             : 0;
 
-        $menunggu = $aktif->where('status', 'menunggu')->count();
         $tanpaBerkas = $aktif->filter(fn ($a) => ! $a->file_ktp || ! $a->file_kk || ! $a->file_sppt)->count();
+        $belumLengkap = $aktif->filter(fn ($a) => blank($a->nomor_kk) || blank($a->tempat_lahir) || blank($a->tanggal_lahir) || blank($a->nama_ibu_kandung))->count();
         $jumlahKetua = $aktif->where('jabatan', 'ketua')->count();
 
         if (! $desa) {
@@ -427,7 +420,7 @@ class PoktanController extends Controller
         return [
             ['label' => 'Tepat 1 ketua', 'ok' => $jumlahKetua === 1, 'ket' => $jumlahKetua.' ketua'],
             ['label' => 'Jumlah anggota maksimal '.$maks, 'ok' => $jumlah >= 1 && $jumlah <= $maks, 'ket' => $jumlah.' anggota'],
-            ['label' => 'Semua anggota sudah melengkapi data', 'ok' => $menunggu === 0, 'ket' => $menunggu ? $menunggu.' menunggu diisi' : 'Lengkap'],
+            ['label' => 'Semua anggota sudah melengkapi data', 'ok' => $belumLengkap === 0, 'ket' => $belumLengkap ? $belumLengkap.' menunggu diisi' : 'Lengkap'],
             ['label' => 'Berkas KTP, KK, SPPT lengkap', 'ok' => $tanpaBerkas === 0, 'ket' => $tanpaBerkas ? $tanpaBerkas.' anggota kurang berkas' : 'Lengkap'],
             ['label' => 'Total luas minimal '.$fmt($min).' ha', 'ok' => $total >= $min, 'ket' => $fmt($total).' ha'],
             ['label' => 'Tidak melebihi batas luas desa', 'ok' => $desaOk, 'ket' => $desaKet],

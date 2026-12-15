@@ -18,22 +18,34 @@ class DashboardController extends Controller
         $tahun = now()->year;
 
         if ($role === 'kepala') {
-            // KHUSUS KEPALA UPTD: Hanya SK Pengukuhan Poktan
-            $menungguPoktan = Poktan::where('status', 'diproses')->count();
-            $selesaiPoktan = Poktan::where('status', 'diterima')->count();
-            $ditolakPoktan = Poktan::where('status', 'ditolak')->count();
-            $diterimaBulanIni = Poktan::where('status', 'diterima')
-                ->whereMonth('updated_at', $bulan)
-                ->whereYear('updated_at', $tahun)
+            // KHUSUS KEPALA UPTD: SK Pengukuhan Poktan yang menunggu & sudah TTD
+            $menungguPoktan = Poktan::where('status', 'disetujui')
+                ->whereNotNull('ttd_dikirim_at')
+                ->whereNull('ttd_kembali_at')
                 ->count();
+
+            $selesaiPoktan = Poktan::where('status', 'disetujui')
+                ->whereNotNull('ttd_kembali_at')
+                ->count();
+
+            $ditolakPoktan = Poktan::where('status', 'ditolak')->count();
+
+            $diterimaBulanIni = Poktan::where('status', 'disetujui')
+                ->whereNotNull('ttd_kembali_at')
+                ->whereMonth('ttd_kembali_at', $bulan)
+                ->whereYear('ttd_kembali_at', $tahun)
+                ->count();
+
             $ditolakBulanIni = Poktan::where('status', 'ditolak')
                 ->whereMonth('updated_at', $bulan)
                 ->whereYear('updated_at', $tahun)
                 ->count();
 
-            $antreanTerbaru = Poktan::with('ketua')
-                ->where('status', 'diproses')
-                ->latest()
+            $antreanTerbaru = Poktan::with(['desa', 'pengaju'])
+                ->where('status', 'disetujui')
+                ->whereNotNull('ttd_dikirim_at')
+                ->whereNull('ttd_kembali_at')
+                ->latest('ttd_dikirim_at')
                 ->take(5)
                 ->get();
 
@@ -56,7 +68,7 @@ class DashboardController extends Controller
             ]);
         }
 
-        // KHUSUS KETUA SUB BAG TU: Hanya Surat Rekomendasi BBM (Solar) & Pupuk
+        // KHUSUS KETUA SUB BAG TU: Surat Rekomendasi BBM (Solar) & Pupuk
         $menungguSolar = SuratSolar::where('status', 'diproses')->count();
         $menungguPupuk = SuratPupuk::where('status', 'diproses')->count();
         $selesaiSolar = SuratSolar::where('status', 'diterima')->count();

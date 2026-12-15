@@ -32,7 +32,7 @@
                             <p class="text-xs text-[#5C6B62]">{{ $p->email }}</p>
                         </td>
                         <td class="hidden md:table-cell px-3 py-3.5 whitespace-nowrap">{{ $p->nik ?: '—' }}</td>
-                        <td class="hidden md:table-cell px-3 py-3.5">{{ $p->poktan?->nama_kelompok ?? '—' }}</td>
+                        <td class="hidden md:table-cell px-3 py-3.5">{{ $p->poktanAnggota?->poktan?->nama_kelompok ?? '—' }}</td>
                         <td class="block md:table-cell md:px-3 md:py-3.5 mt-2 md:mt-0">
                             @if ($p->aktif)
                                 <span class="text-xs px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">Aktif</span>

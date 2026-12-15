@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -15,11 +15,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'nik',
@@ -28,28 +23,17 @@ class User extends Authenticatable
         'konsumen_pengguna',
         'jenis_usaha',
         'nama_kapal',
-        'poktan_id',
         'email',
         'password',
         'role',
         'aktif',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -59,26 +43,38 @@ class User extends Authenticatable
         ];
     }
 
-    public function poktan(): BelongsTo
+    public function poktanAnggota(): HasOne
     {
-        return $this->belongsTo(Poktan::class);
+        return $this->hasOne(PoktanAnggota::class, 'user_id')
+            ->where('status', '!=', 'nonaktif')
+            ->latestOfMany();
+    }
+
+    public function poktan(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            Poktan::class,
+            PoktanAnggota::class,
+            'user_id',   // FK di tabel poktan_anggotas
+            'id',        // PK di tabel poktans
+            'id',        // PK di tabel users
+            'poktan_id'  // FK di tabel poktan_anggotas menuju poktans
+        )->where('poktan_anggotas.status', '!=', 'nonaktif');
     }
 
     public function suratSolars(): HasMany
     {
-        return $this->hasMany(SuratSolar::class);
+        return $this->hasMany(SuratSolar::class, 'user_id');
     }
 
     public function suratPupuks(): HasMany
     {
-        return $this->hasMany(SuratPupuk::class);
+        return $this->hasMany(SuratPupuk::class, 'user_id');
     }
 
     public function poktanDisetujui(): ?Poktan
     {
-        $p = $this->poktan_id
-            ? Poktan::with('desa')->where('status', 'disetujui')->find($this->poktan_id)
-            : null;
+        $p = $this->poktan()->with('desa')->where('poktans.status', 'disetujui')->first();
 
         return $p ?? $this->poktanPengelola();
     }
@@ -93,6 +89,7 @@ class User extends Authenticatable
                     $q->orWhereHas('anggota', fn ($a) => $a->where('jabatan', 'ketua')->where('nik', $this->nik));
                 }
             })
-            ->latest()->first();
+            ->latest()
+            ->first();
     }
 }

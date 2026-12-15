@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Controller;
-use App\Models\Poktan;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +16,9 @@ class PetaniController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = User::where('role', 'user')->with('poktan')->latest();
+        $query = User::where('role', 'user')
+            ->with('poktanAnggota.poktan')
+            ->latest();
 
         if ($request->filled('search')) {
             $s = trim($request->search);
@@ -42,9 +43,10 @@ class PetaniController extends Controller
     {
         abort_unless($user->role === 'user', 404);
 
+        $user->load('poktanAnggota.poktan');
+
         return view('admin.petani.edit', [
             'petani' => $user,
-            'poktans' => Poktan::orderBy('nama_kelompok')->get(),
             'konsumen' => RegisteredUserController::KONSUMEN,
         ]);
     }
@@ -54,15 +56,14 @@ class PetaniController extends Controller
         abort_unless($user->role === 'user', 404);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
             'nik' => ['nullable', 'digits:16', Rule::unique('users', 'nik')->ignore($user->id)],
-            'no_hp' => ['nullable', 'string', 'max:25'],
+            'no_hp' => ['nullable', 'string', 'max:15'],
             'alamat' => ['nullable', 'string', 'max:500'],
-            'poktan_id' => ['nullable', 'exists:poktans,id'],
             'konsumen_pengguna' => ['nullable', 'string', 'max:50'],
-            'jenis_usaha' => ['nullable', 'string', 'max:120'],
-            'nama_kapal' => ['nullable', 'string', 'max:120'],
+            'jenis_usaha' => ['nullable', 'string', 'max:100'],
+            'nama_kapal' => ['nullable', 'string', 'max:100'],
         ]);
 
         $user->update($validated);

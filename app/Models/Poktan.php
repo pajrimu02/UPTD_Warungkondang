@@ -3,53 +3,73 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Poktan extends Model
 {
     protected $fillable = [
-        'nama_kelompok', 'nama_ketua', 'jumlah_anggota', 'luas_lahan_ha', 'alamat',
-        'desa_id', 'status', 'nomor_sk', 'file_sk_resmi', 'catatan_admin',
-        'diajukan_oleh', 'disetujui_oleh', 'disetujui_at',
-        'ttd_dikirim_at', 'ttd_kembali_at', 'diserahkan_at',
-        'kode_undangan', 'dikunci_at',
+        'desa_id',
+        'diajukan_oleh',
+        'disetujui_oleh',
+        'nama_kelompok',
+        'nama_ketua',
+        'jumlah_anggota',
+        'luas_lahan_ha',
+        'alamat',
+        'kode_undangan',
+        'status',
+        'nomor_sk',
+        'file_sk_resmi',
+        'catatan_admin',
+        'dikunci_at',
+        'disetujui_at',
+        'ttd_dikirim_at',
+        'ttd_kembali_at',
+        'diserahkan_at',
     ];
 
-    protected $casts = [
-        'disetujui_at' => 'datetime',
-        'ttd_dikirim_at' => 'datetime',
-        'ttd_kembali_at' => 'datetime',
-        'diserahkan_at' => 'datetime',
-        'dikunci_at' => 'datetime',
-    ];
-
-    public function desa()
+    protected function casts(): array
     {
-        return $this->belongsTo(Desa::class);
+        return [
+            'jumlah_anggota' => 'integer',
+            'luas_lahan_ha' => 'decimal:2',
+            'dikunci_at' => 'datetime',
+            'disetujui_at' => 'datetime',
+            'ttd_dikirim_at' => 'datetime',
+            'ttd_kembali_at' => 'datetime',
+            'diserahkan_at' => 'datetime',
+        ];
     }
 
-    public function anggota()
+    public function desa(): BelongsTo
     {
-        return $this->hasMany(PoktanAnggota::class);
+        return $this->belongsTo(Desa::class, 'desa_id');
     }
 
-    public function pengaju()
+    public function anggota(): HasMany
+    {
+        return $this->hasMany(PoktanAnggota::class, 'poktan_id');
+    }
+
+    public function pengaju(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diajukan_oleh');
     }
 
-    public function disetujuiOleh()
+    public function disetujuiOleh(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disetujui_oleh');
     }
 
-    public function suratSolars()
+    public function suratSolars(): HasMany
     {
-        return $this->hasMany(SuratSolar::class);
+        return $this->hasMany(SuratSolar::class, 'poktan_id');
     }
 
-    public function suratPupuks()
+    public function suratPupuks(): HasMany
     {
-        return $this->hasMany(SuratPupuk::class);
+        return $this->hasMany(SuratPupuk::class, 'poktan_id');
     }
 
     public static function buatKode(): string

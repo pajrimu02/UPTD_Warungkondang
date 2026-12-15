@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\KritikSaran;
 use App\Models\Poktan;
 use App\Models\SuratPupuk;
 use App\Models\SuratSolar;
@@ -24,12 +23,10 @@ class DashboardController extends Controller
             'solarPending' => SuratSolar::whereIn('status', $menunggu)->count(),
             'pupukPending' => SuratPupuk::whereIn('status', $menunggu)->count(),
             'poktanPending' => Poktan::where('status', 'diajukan')->count(),
-            'kritikPending' => KritikSaran::where('status', 'pending')->count(),
 
             'poktanTerbaru' => Poktan::with('desa')->withCount('anggota')->latest()->limit(5)->get(),
             'suratTerbaru' => SuratSolar::with('user')->latest()->limit(5)->get(),
             'pupukTerbaru' => SuratPupuk::with('poktan')->withCount('items')->latest()->limit(5)->get(),
-            'kritikTerbaru' => KritikSaran::with('user')->latest()->limit(5)->get(),
         ]);
     }
 }

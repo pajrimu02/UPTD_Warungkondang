@@ -20,7 +20,6 @@
         table.mesin th { background-color: #f4f4f4; }
         table.ttd { width: 100%; margin-top: 14px; page-break-inside: avoid; }
         table.ttd td.kanan { width: 240px; text-align: center; vertical-align: top; }
-        .lampiran { page-break-before: always; }
     </style>
 </head>
 <body>
@@ -117,11 +116,11 @@
             </table>
         </li>
         <li>Jangka Waktu pemberlakuan Surat Rekomendasi sampai dengan tanggal {{ $s->berlaku_sampai?->translatedFormat('d F Y') }} (maksimal 3 bulan sejak diterbitkan).</li>
-        <li>Penyalur SPBU/SPBKB/SPBN/SPBUN wajib mencatat riwayat pembelian Konsumen Pengguna dalam buku sebagaimana terlampir.</li>
+        <li>Penyalur SPBU/SPBKB/SPBN/SPBUN wajib mencatat riwayat pembelian Konsumen Pengguna sesuai ketentuan yang berlaku.</li>
         <li>Surat Rekomendasi ini hanya berlaku untuk perorangan sesuai dengan identitas pemohon Surat Rekomendasi.</li>
         <li>Jenis BBM Tertentu yang diperoleh tidak untuk diperjualbelikan kembali.</li>
         <li>Apabila Surat Rekomendasi tidak dipergunakan sebagaimana mestinya dan tidak sesuai dengan ketentuan peraturan perundang-undangan, Surat Rekomendasi akan dicabut dan diproses secara hukum sesuai dengan ketentuan peraturan perundang-undangan.</li>
-        <li>Surat Rekomendasi ini beserta lampirannya harus dilampirkan kembali saat perpanjangan atau pengajuan permohonan Surat Rekomendasi.</li>
+        <li>Surat Rekomendasi ini harus dilampirkan kembali saat perpanjangan atau pengajuan permohonan Surat Rekomendasi.</li>
     </ol>
 
     <table class="ttd">
@@ -135,44 +134,6 @@
             </td>
         </tr>
     </table>
-
-    {{-- ============ LAMPIRAN II PERATURAN BPH MIGAS NO. 2 TAHUN 2023 ============ --}}
-    <div class="lampiran">
-        <p style="margin:0;"><b>LAMPIRAN SURAT REKOMENDASI</b></p>
-        <p style="margin:0;">Nomor : {{ $s->nomor_surat }}</p>
-        <p style="margin:0;">Nama Konsumen Pengguna : {{ strtoupper($nama) }} (NIK: {{ $s->nik }})</p>
-        <p style="margin:0 0 8px;">Alokasi Volume : {{ $angka($s->alokasi_volume) }} Liter/Minggu · Nomor Penyalur: {{ $s->nomor_penyalur }}</p>
-
-        <p style="text-align:center; font-weight:bold; font-size:12px; margin:8px 0;">BUKU PENCATATAN RIWAYAT PEMBELIAN JENIS BBM TERTENTU (JBT)</p>
-
-        <table class="mesin">
-            <thead>
-                <tr>
-                    <th width="26">No</th>
-                    <th width="85">Tanggal Pembelian</th>
-                    <th width="85">Jumlah Pembelian (Liter)</th>
-                    <th width="85">Sisa Kuota Minggu Ini (Liter)</th>
-                    <th width="95">Alat Pembelian / No. Polisi</th>
-                    <th width="105">Nama & TTD Petugas SPBU</th>
-                    <th>Paraf Pembeli & Keterangan</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for ($baris = 1; $baris <= 14; $baris++)
-                    <tr>
-                        <td style="height:22px;">{{ $baris }}</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                @endfor
-            </tbody>
-        </table>
-        <p style="font-size:9px; margin-top:4px;"><i>Catatan: Masa berlaku Surat Rekomendasi dan Buku Pencatatan ini maksimal 3 (tiga) bulan sejak tanggal penerbitan sesuai Peraturan BPH Migas Nomor 2 Tahun 2023.</i></p>
-    </div>
 
 </body>
 </html>

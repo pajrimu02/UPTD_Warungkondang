@@ -8,18 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('edukasis', function (Blueprint $table) {
+        Schema::create('desas', function (Blueprint $table) {
             $table->id();
-            $table->string('judul');
-            $table->string('slug')->unique();
-            $table->longText('konten');
-            $table->string('gambar')->nullable(); // path di storage
+            $table->string('nama', 60)->unique();
+            $table->string('kode_desa', 20)->nullable()->unique();
+            $table->decimal('luas_baku_sawah_ha', 10, 2)->default(0);
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('edukasis');
+        Schema::dropIfExists('desas');
     }
 };

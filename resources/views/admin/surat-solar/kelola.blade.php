@@ -68,7 +68,7 @@
                 <i class="bi bi-cpu text-xl mt-0.5"></i>
                 <div class="flex-1">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <p class="font-semibold">Rekomendasi SPK (SAW): {{ $spkText }}</p>
+                        <p class="font-semibold">Rekomendasi SPK (TOPSIS): {{ $spkText }}</p>
                         <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/70 border border-current/20">
                             Skor {{ $s->spk_skor }}/100
                         </span>

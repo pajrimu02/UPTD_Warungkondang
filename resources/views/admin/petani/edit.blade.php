@@ -8,6 +8,7 @@
         $input = 'w-full rounded-lg border border-[#E1DCC9] px-3 py-2 text-sm focus:outline-none focus:border-[#2D6A4F] focus:ring-2 focus:ring-[#2D6A4F]/20';
         $sk = old('konsumen_pengguna', $petani->konsumen_pengguna);
         $perluKapal = in_array($sk, ['usaha_perikanan', 'transportasi_motor_tempel'], true);
+        $anggotaPoktan = $petani->poktanAnggota;
     @endphp
 
     <x-tombol-kembali :href="route('admin.petani.index')" />
@@ -27,7 +28,7 @@
 
     <form method="POST" action="{{ route('admin.petani.update', $petani) }}"
           data-judul="Simpan Perubahan Akun Petani?"
-          data-konfirmasi="Perubahan biodata, status aktif, atau keanggotaan Poktan untuk {{ $petani->name }} akan langsung diterapkan."
+          data-konfirmasi="Perubahan biodata dan status aktif akun untuk {{ $petani->name }} akan langsung diterapkan."
           data-tombol="Ya, Simpan Perubahan" data-tipe="normal"
           class="bg-white border border-[#E1DCC9] rounded-2xl p-6 space-y-5 max-w-3xl">
         @csrf
@@ -100,16 +101,22 @@
             </div>
         </div>
 
-        <div class="rounded-xl bg-[#F5F3EC] p-4">
-            <label class="block text-sm mb-1 font-medium text-[#1B4332]">Poktan</label>
-            <select name="poktan_id" class="{{ $input }} bg-white">
-                <option value="">-- Tidak tergabung --</option>
-                @foreach ($poktans as $pk)
-                    <option value="{{ $pk->id }}" @selected((int) old('poktan_id', $petani->poktan_id) === $pk->id)>{{ $pk->nama_kelompok }}</option>
-                @endforeach
-            </select>
-            @error('poktan_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-            <p class="text-xs text-[#5C6B62] mt-2">Hanya poktan yang sudah disetujui. Keanggotaan normal terhubung otomatis saat poktan disetujui. Gunakan pilihan ini hanya untuk koreksi.</p>
+        <div class="rounded-xl bg-[#F5F3EC] p-4 space-y-1">
+            <p class="text-sm font-medium text-[#1B4332]">Keanggotaan Kelompok Tani (Poktan)</p>
+            @if ($anggotaPoktan && $anggotaPoktan->poktan)
+                <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+                    <p class="text-sm font-semibold text-[#14231C]">
+                        {{ $anggotaPoktan->poktan->nama_kelompok }}
+                        <span class="text-xs font-normal text-[#5C6B62]">· Jabatan: {{ ucfirst($anggotaPoktan->jabatan) }}</span>
+                    </p>
+                    <a href="{{ route('admin.poktan.kelola', $anggotaPoktan->poktan) }}" class="text-xs font-medium text-[#2D6A4F] hover:underline">
+                        Kelola di Modul Poktan <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            @else
+                <p class="text-sm text-[#5C6B62]">Belum tergabung dalam Kelompok Tani manapun.</p>
+            @endif
+            <p class="text-xs text-[#5C6B62] pt-1">Keanggotaan dikelola langsung melalui modul Kelompok Tani untuk menjaga konsistensi data luas lahan SPPT dan NIK.</p>
         </div>
 
         <div class="flex justify-end gap-3">

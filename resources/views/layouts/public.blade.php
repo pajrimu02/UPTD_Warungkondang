@@ -59,7 +59,7 @@
                     </div>
                 </div>
 
-                <a href="{{ route('kritiksaran.publik') }}">Kritik & Saran</a>
+                
                 <a href="{{ route('hubungi') }}">Hubungi Kami</a>
             </nav>
 

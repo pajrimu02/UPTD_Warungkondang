@@ -3,17 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Desa extends Model
 {
-    protected $fillable = ['nama', 'kode_desa', 'luas_baku_sawah_ha'];
+    protected $fillable = [
+        'nama',
+        'kode_desa',
+        'luas_baku_sawah_ha',
+    ];
 
-    public function poktans()
+    protected function casts(): array
     {
-        return $this->hasMany(Poktan::class);
+        return [
+            'luas_baku_sawah_ha' => 'decimal:2',
+        ];
     }
 
-    /** Batas luas desa: LBS resmi jika sudah diisi, jika belum pakai batas bawaan, jika tidak ada keduanya null. */
+    public function poktans(): HasMany
+    {
+        return $this->hasMany(Poktan::class, 'desa_id');
+    }
+
     public function batasHa(): ?float
     {
         $lbs = (float) $this->luas_baku_sawah_ha;
@@ -26,13 +37,11 @@ class Desa extends Model
         return $bawaan > 0 ? $bawaan : null;
     }
 
-    /** True jika yang dipakai masih batas bawaan, bukan LBS resmi. */
     public function memakaiBatasBawaan(): bool
     {
         return (float) $this->luas_baku_sawah_ha <= 0 && $this->batasHa() !== null;
     }
 
-    // Luas yang sudah dipakai poktan berstatus DISETUJUI di desa ini
     public function terpakaiHa(): float
     {
         return (float) Poktan::where('desa_id', $this->id)

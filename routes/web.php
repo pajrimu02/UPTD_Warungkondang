@@ -154,12 +154,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/petani/{user}/reset-password', [AdminPetaniController::class, 'formResetPassword'])->whereNumber('user')->name('petani.reset-password.form');
     Route::post('/petani/{user}/reset-password', [AdminPetaniController::class, 'resetPassword'])->whereNumber('user')->name('petani.reset-password');
 
-    // Kritik & Saran
-    Route::get('/kritik-saran', [AdminKritikSaranController::class, 'index'])->name('kritiksaran.index');
-    Route::get('/kritik-saran/{kritikSaran}', [AdminKritikSaranController::class, 'show'])->whereNumber('kritikSaran')->name('kritiksaran.show');
-    Route::get('/kritik-saran/{kritikSaran}/kelola', [AdminKritikSaranController::class, 'kelola'])->whereNumber('kritikSaran')->name('kritiksaran.kelola');
-    Route::put('/kritik-saran/{kritikSaran}', [AdminKritikSaranController::class, 'update'])->whereNumber('kritikSaran')->name('kritiksaran.update');
-    Route::delete('/kritik-saran/{kritikSaran}', [AdminKritikSaranController::class, 'destroy'])->whereNumber('kritikSaran')->name('kritiksaran.destroy');
 
     // Profil Admin
     Route::get('/profil', [ProfilAdminController::class, 'index'])->name('profil');
