@@ -227,7 +227,7 @@ class SuratPupukController extends Controller
             return $surat;
         });
 
-        return redirect()->route('user.surat-pupuk.show', $surat)->with('status', 'Pengajuan pupuk berhasil dikirim.');
+        return redirect()->route('user.surat-pupuk.index', $surat)->with('status', 'Pengajuan pupuk berhasil dikirim.');
     }
 
     public function show(SuratPupuk $surat_pupuk): View

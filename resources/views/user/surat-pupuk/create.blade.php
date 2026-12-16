@@ -117,7 +117,7 @@
 
         @foreach ($poktan->anggota as $n => $a)
             @php
-                $k = $a->id;
+                $k = $a->id_poktan_anggotas;
                 $cek = old('items') === null || old("items.$k.include");
                 $biodataKurang = blank($a->tempat_lahir) || blank($a->tanggal_lahir) || blank($a->nama_ibu_kandung);
             @endphp
