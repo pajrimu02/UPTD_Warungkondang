@@ -36,16 +36,16 @@ class SuratSolarController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'in:diajukan,diproses,ditolak,diterima'],
             'alokasi_volume' => ['nullable', 'numeric', 'min:1', 'max:10000'],
-            'tempat_pengambilan' => ['nullable', 'string', 'max:255'],
-            'nomor_penyalur' => ['nullable', 'string', 'max:100'],
-            'alamat_penyalur' => ['nullable', 'string', 'max:255'],
-            'alat_pembelian' => ['nullable', 'string', 'max:255'],
+            'tempat_pengambilan' => ['nullable', 'string', 'max:120'],
+            'nomor_penyalur' => ['nullable', 'string', 'max:50'],
+            'alamat_penyalur' => ['nullable', 'string', 'max:500'],
+            'alat_pembelian' => ['nullable', 'string', 'max:100'],
             'berlaku_sampai' => ['nullable', 'date', 'after_or_equal:today'],
             'catatan_admin' => ['nullable', 'string', 'max:1000'],
         ], [
             'alokasi_volume.min' => 'Alokasi volume BBM minimal 1 liter.',
             'berlaku_sampai.after_or_equal' => 'Tanggal berlaku surat tidak boleh sebelum hari ini.',
-        ]); 
+        ]);
 
         if ($validated['status'] === 'diterima' && ! $suratSolar->diserahkan_at) {
             return back()->withErrors(['status' => 'Status "Diterima" terisi otomatis saat surat dikirim ke petani.'])->withInput();
@@ -104,7 +104,7 @@ class SuratSolarController extends Controller
 
         return Pdf::loadView('pdf.surat-rekomendasi-solar', compact('suratSolar'))
             ->setPaper('a4')
-            ->stream('Surat-Rekomendasi-'.$suratSolar->id.'.pdf');
+            ->stream('Surat-Rekomendasi-'.$suratSolar->id_surat_solars.'.pdf');
     }
 
     public function uploadSurat(Request $request, SuratSolar $suratSolar): RedirectResponse
@@ -119,7 +119,7 @@ class SuratSolarController extends Controller
 
         $suratSolar->update([
             'file_surat_resmi' => $request->file('file_surat_resmi')->store('surat-resmi', 'public'),
-            'ttd_kembali_at' => $suratSolar->ttd_kembali_at ?? now(), // cadangan jika ketua tidak mengunggah sendiri
+            'ttd_kembali_at' => $suratSolar->ttd_kembali_at ?? now(),
         ]);
 
         return redirect()->route('admin.surat-solar.kelola', $suratSolar)
@@ -154,7 +154,6 @@ class SuratSolarController extends Controller
             return back()->with('success', 'Surat dikirim ke ketua untuk ditandatangani.');
         }
 
-        // serahkan: kirim ke petani, status otomatis menjadi Diterima
         if (! $s->ttd_kembali_at || ! $s->file_surat_resmi) {
             return back()->with('error', 'Scan surat bertanda tangan belum ada.');
         }

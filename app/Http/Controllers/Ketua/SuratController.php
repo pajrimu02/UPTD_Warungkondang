@@ -57,7 +57,7 @@ class SuratController extends Controller
             return $filter(Poktan::with('desa')->withCount('anggota'))->get()->map(fn ($p) => [
                 'jenis' => 'SK Poktan',
                 'kunci' => 'poktan',
-                'id' => $p->id,
+                'id' => $p->id_poktans,
                 'ikon' => 'bi-diagram-3',
                 'judul' => $p->nama_kelompok,
                 'nomor' => $p->nomor_sk,
@@ -73,9 +73,9 @@ class SuratController extends Controller
         $solar = $jenis === 'pupuk' ? collect() : $filter(SuratSolar::with('user', 'poktan'))->get()->map(fn ($s) => [
             'jenis' => 'Solar',
             'kunci' => 'solar',
-            'id' => $s->id,
+            'id' => $s->id_surat_solars,
             'ikon' => 'bi-fuel-pump',
-            'judul' => $s->nama_pemohon ?? $s->user->name,
+            'judul' => $s->nama_pemohon ?? $s->user?->name ?? 'Pemohon',
             'nomor' => $s->nomor_surat,
             'info' => number_format((float) $s->alokasi_volume, 0, ',', '.').' L/minggu · '.($s->poktan?->nama_kelompok ?? 'Mandiri'),
             'waktu' => $s->$kolom,
@@ -87,9 +87,9 @@ class SuratController extends Controller
         $pupuk = $jenis === 'solar' ? collect() : $filter(SuratPupuk::with('poktan')->withCount('items'))->get()->map(fn ($s) => [
             'jenis' => 'Pupuk',
             'kunci' => 'pupuk',
-            'id' => $s->id,
+            'id' => $s->id_surat_pupuks,
             'ikon' => 'bi-flower2',
-            'judul' => $s->poktan->nama_kelompok,
+            'judul' => $s->poktan?->nama_kelompok ?? 'Poktan',
             'nomor' => $s->nomor_surat,
             'info' => $s->items_count.' petani',
             'waktu' => $s->$kolom,
@@ -125,9 +125,9 @@ class SuratController extends Controller
         abort_unless($path && Storage::disk('public')->exists($path), 404, 'File tidak ditemukan.');
 
         $namaFile = match ($jenis) {
-            'solar' => 'Scan-TTD-BBM-'.Str::slug($item->nomor_surat ?: $item->id).'-'.Str::slug($item->nama_pemohon ?? $item->user?->name ?? 'petani').'.pdf',
-            'pupuk' => 'Scan-TTD-Pupuk-'.Str::slug($item->nomor_surat ?: $item->id).'-'.Str::slug($item->poktan?->nama_kelompok ?? 'poktan').'.pdf',
-            'poktan' => 'Scan-TTD-SK-Poktan-'.Str::slug($item->nomor_sk ?: $item->id).'-'.Str::slug($item->nama_kelompok ?? 'poktan').'.pdf',
+            'solar' => 'Scan-TTD-BBM-'.Str::slug($item->nomor_surat ?: $item->getKey()).'-'.Str::slug($item->nama_pemohon ?? $item->user?->name ?? 'petani').'.pdf',
+            'pupuk' => 'Scan-TTD-Pupuk-'.Str::slug($item->nomor_surat ?: $item->getKey()).'-'.Str::slug($item->poktan?->nama_kelompok ?? 'poktan').'.pdf',
+            'poktan' => 'Scan-TTD-SK-Poktan-'.Str::slug($item->nomor_sk ?: $item->getKey()).'-'.Str::slug($item->nama_kelompok ?? 'poktan').'.pdf',
         };
 
         return response()->file(Storage::disk('public')->path($path), [
@@ -159,7 +159,7 @@ class SuratController extends Controller
         abort_unless(! $this->adalahKepala() && $suratSolar->ttd_dikirim_at, 403);
         $suratSolar->load('user', 'poktan');
 
-        $nomor = Str::slug($suratSolar->nomor_surat ?: $suratSolar->id);
+        $nomor = Str::slug($suratSolar->nomor_surat ?: $suratSolar->id_surat_solars);
         $pemohon = Str::slug($suratSolar->nama_pemohon ?? $suratSolar->user?->name ?? 'petani');
         $namaFile = "Surat-Rekomendasi-BBM-{$nomor}-{$pemohon}.pdf";
 
@@ -185,7 +185,7 @@ class SuratController extends Controller
         abort_unless(! $this->adalahKepala() && $suratPupuk->ttd_dikirim_at, 403);
         $suratPupuk->load('poktan.desa', 'items');
 
-        $nomor = Str::slug($suratPupuk->nomor_surat ?: $suratPupuk->id);
+        $nomor = Str::slug($suratPupuk->nomor_surat ?: $suratPupuk->id_surat_pupuks);
         $poktan = Str::slug($suratPupuk->poktan?->nama_kelompok ?? 'poktan');
         $namaFile = "Surat-Rekomendasi-Pupuk-{$nomor}-{$poktan}.pdf";
 
@@ -213,7 +213,7 @@ class SuratController extends Controller
         abort_unless($this->adalahKepala() && $poktan->ttd_dikirim_at, 403);
         $poktan->load(['desa', 'anggota' => fn ($q) => $q->orderBy('nama')]);
 
-        $nomor = Str::slug($poktan->nomor_sk ?: $poktan->id);
+        $nomor = Str::slug($poktan->nomor_sk ?: $poktan->id_poktans);
         $kelompok = Str::slug($poktan->nama_kelompok ?? 'poktan');
         $namaFile = "SK-Pengukuhan-Poktan-{$nomor}-{$kelompok}.pdf";
 

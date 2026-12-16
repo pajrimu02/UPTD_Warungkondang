@@ -8,25 +8,37 @@
         </div>
     @endif
 
+    @if ($errors->any())
+        <div class="mb-4 rounded-xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-xs">
+            <p class="font-semibold mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Gagal masuk:</p>
+            <ul class="list-disc ml-4 space-y-0.5">
+                @foreach ($errors->all() as $pesan)
+                    <li>{{ $pesan }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
         <div>
-            <label for="email" class="block text-sm font-medium text-[#14231C]">Email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+            <label for="email" class="block text-sm font-medium text-[#14231C]">Email *</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="100" required autofocus autocomplete="username"
+                placeholder="nama@email.com"
                 class="mt-1 w-full border border-[#E1DCC9] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/40 focus:border-[#2D6A4F]">
             @error('email') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <div class="flex items-center justify-between">
-                <label for="password" class="block text-sm font-medium text-[#14231C]">Password</label>
+                <label for="password" class="block text-sm font-medium text-[#14231C]">Password *</label>
                 @if (Route::has('password.request'))
                     <a href="{{ route('password.request') }}" class="text-xs text-[#2D6A4F] hover:underline">Lupa password?</a>
                 @endif
             </div>
             <div class="relative mt-1">
-                <input id="password" type="password" name="password" required autocomplete="current-password"
+                <input id="password" type="password" name="password" minlength="6" required autocomplete="current-password"
                     class="w-full border border-[#E1DCC9] rounded-lg pl-3 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/40 focus:border-[#2D6A4F]">
                 <button type="button" onclick="togglePassword('password', 'eye-icon')" aria-label="Tampilkan password"
                     class="absolute inset-y-0 right-0 flex items-center px-3 text-[#5C6B62] hover:text-[#1B4332] transition">

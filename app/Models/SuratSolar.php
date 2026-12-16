@@ -10,6 +10,8 @@ class SuratSolar extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_surat_solars';
+
     protected $fillable = [
         'user_id', 'poktan_id', 'nama_pemohon', 'nik', 'alamat', 'no_hp',
         'status_konsumen', 'jenis_usaha', 'nama_kapal',
@@ -25,27 +27,30 @@ class SuratSolar extends Model
         'alamat_penyalur', 'alat_pembelian', 'berlaku_sampai',
     ];
 
-    protected $casts = [
-        'disetujui_at' => 'datetime',
-        'ttd_dikirim_at' => 'datetime',
-        'ttd_kembali_at' => 'datetime',
-        'diserahkan_at' => 'datetime',
-        'berlaku_sampai' => 'date',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'disetujui_at' => 'datetime',
+            'ttd_dikirim_at' => 'datetime',
+            'ttd_kembali_at' => 'datetime',
+            'diserahkan_at' => 'datetime',
+            'berlaku_sampai' => 'date',
+        ];
+    }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id', 'id_users');
     }
 
     public function poktan(): BelongsTo
     {
-        return $this->belongsTo(Poktan::class);
+        return $this->belongsTo(Poktan::class, 'poktan_id', 'id_poktans');
     }
 
     public function disetujuiOleh(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'disetujui_oleh');
+        return $this->belongsTo(User::class, 'disetujui_oleh', 'id_users');
     }
 
     public static function hitungSkorKelayakan(int $userId, array $fileFields, array $atribut = [], ?int $excludeId = null): array
@@ -85,7 +90,7 @@ class SuratSolar extends Model
 
         // C3: Status Kepatuhan & Pengajuan Aktif/Berjalan (Bobot 0.20)
         $queryAktif = self::where('user_id', $userId)
-            ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId))
+            ->when($excludeId, fn ($q) => $q->where('id_surat_solars', '!=', $excludeId))
             ->where(function ($q) {
                 $q->whereIn('status', ['diajukan', 'diproses'])
                     ->orWhere(function ($q2) {
@@ -102,7 +107,7 @@ class SuratSolar extends Model
             $ketStatus = $suratAktif->status === 'diterima'
                 ? 'masih berlaku s.d. '.$suratAktif->berlaku_sampai?->format('d/m/Y')
                 : 'status masih "'.$suratAktif->status.'"';
-            $alasan[] = "Terdeteksi pengajuan ganda: pemohon memiliki surat lain (#{$suratAktif->id}, {$ketStatus}).";
+            $alasan[] = "Terdeteksi pengajuan ganda: pemohon memiliki surat lain (#{$suratAktif->id_surat_solars}, {$ketStatus}).";
         } elseif ($usulanMinggu > 0 && $sisaLiter > ($usulanMinggu * 0.5)) {
             $r3 = 0.65;
             $alasan[] = 'Estimasi sisa stok BBM sebelumnya masih cukup besar ('.round($sisaLiter, 1).' liter).';
@@ -139,14 +144,13 @@ class SuratSolar extends Model
         ];
     }
 
-    /** Menghasilkan rincian faktor & alasan SPK untuk ditampilkan di halaman Admin */
     public function rincianSpk(): array
     {
         return self::hitungSkorKelayakan(
             $this->user_id,
             [$this->file_ktp, $this->file_sku, $this->file_foto_mesin],
             $this->toArray(),
-            $this->id
+            $this->id_surat_solars
         );
     }
 
@@ -170,7 +174,7 @@ class SuratSolar extends Model
     {
         $faktor = ['minggu' => 1, 'bulan' => 1 / 4, 'tiga_bulan' => 1 / 13][$this->volume_periode] ?? 1;
 
-        $terakhir = self::where('id', '!=', $this->id)
+        $terakhir = self::where('id_surat_solars', '!=', $this->id_surat_solars)
             ->where('status', 'diterima')
             ->whereNotNull('nomor_penyalur')
             ->orderByRaw('user_id = ? desc', [$this->user_id])

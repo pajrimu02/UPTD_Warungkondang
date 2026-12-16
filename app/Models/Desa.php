@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Desa extends Model
 {
+    protected $primaryKey = 'id_desas';
+
     protected $fillable = [
         'nama',
         'kode_desa',
@@ -22,7 +24,7 @@ class Desa extends Model
 
     public function poktans(): HasMany
     {
-        return $this->hasMany(Poktan::class, 'desa_id');
+        return $this->hasMany(Poktan::class, 'desa_id', 'id_desas');
     }
 
     public function batasHa(): ?float
@@ -44,7 +46,7 @@ class Desa extends Model
 
     public function terpakaiHa(): float
     {
-        return (float) Poktan::where('desa_id', $this->id)
+        return (float) Poktan::where('desa_id', $this->id_desas)
             ->where('status', 'disetujui')
             ->sum('luas_lahan_ha');
     }

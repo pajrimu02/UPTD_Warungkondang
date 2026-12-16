@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Poktan extends Model
 {
+    protected $primaryKey = 'id_poktans';
+
     protected $fillable = [
         'desa_id',
         'diajukan_oleh',
@@ -44,32 +46,32 @@ class Poktan extends Model
 
     public function desa(): BelongsTo
     {
-        return $this->belongsTo(Desa::class, 'desa_id');
+        return $this->belongsTo(Desa::class, 'desa_id', 'id_desas');
     }
 
     public function anggota(): HasMany
     {
-        return $this->hasMany(PoktanAnggota::class, 'poktan_id');
+        return $this->hasMany(PoktanAnggota::class, 'poktan_id', 'id_poktans');
     }
 
     public function pengaju(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'diajukan_oleh');
+        return $this->belongsTo(User::class, 'diajukan_oleh', 'id_users');
     }
 
     public function disetujuiOleh(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'disetujui_oleh');
+        return $this->belongsTo(User::class, 'disetujui_oleh', 'id_users');
     }
 
     public function suratSolars(): HasMany
     {
-        return $this->hasMany(SuratSolar::class, 'poktan_id');
+        return $this->hasMany(SuratSolar::class, 'poktan_id', 'id_poktans');
     }
 
     public function suratPupuks(): HasMany
     {
-        return $this->hasMany(SuratPupuk::class, 'poktan_id');
+        return $this->hasMany(SuratPupuk::class, 'poktan_id', 'id_poktans');
     }
 
     public static function buatKode(): string

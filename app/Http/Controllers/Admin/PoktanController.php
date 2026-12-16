@@ -113,7 +113,7 @@ class PoktanController extends Controller
 
             // Hubungkan akun user ke tabel relasi poktan_anggotas berdasarkan NIK (3NF)
             $nik = $aktif->pluck('nik')->filter()->all();
-            $akunPerNik = User::where('role', 'user')->whereIn('nik', $nik)->pluck('id', 'nik');
+            $akunPerNik = User::where('role', 'user')->whereIn('nik', $nik)->pluck('id_users', 'nik');
 
             foreach ($aktif->whereNull('user_id') as $a) {
                 if ($uid = $akunPerNik[$a->nik] ?? null) {
@@ -194,7 +194,7 @@ class PoktanController extends Controller
         }
 
         $dipakaiLain = PoktanAnggota::whereIn('nik', $nikInput)
-            ->where('poktan_id', '!=', $poktan->id)
+            ->where('poktan_id', '!=', $poktan->id_poktans)
             ->where('status', '!=', 'nonaktif')
             ->whereHas('poktan', fn ($q) => $q->whereIn('status', ['draft', 'diajukan', 'disetujui']))
             ->exists();
@@ -233,7 +233,7 @@ class PoktanController extends Controller
                     'file_sppt' => $paths['file_sppt'],
                     'status' => 'aktif',
                     'dibantu_petugas' => true,
-                    'user_id' => User::where('role', 'user')->where('nik', $item['nik'])->value('id'),
+                    'user_id' => User::where('role', 'user')->where('nik', $item['nik'])->value('id_users'),
                 ]);
             }
 
@@ -248,7 +248,7 @@ class PoktanController extends Controller
     public function updateAnggota(Request $request, Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless(
-            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int) $poktan->id,
+            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int) $poktan->id_poktans,
             403
         );
 
@@ -272,13 +272,13 @@ class PoktanController extends Controller
         ]);
 
         // Cek duplikat NIK di poktan yang sama (kecuali dirinya sendiri)
-        if ($poktan->anggota()->where('nik', $data['nik'])->where('id', '!=', $anggota->id)->where('status', '!=', 'nonaktif')->exists()) {
+        if ($poktan->anggota()->where('nik', $data['nik'])->where('id_poktan_anggotas', '!=', $anggota->id_poktan_anggotas)->where('status', '!=', 'nonaktif')->exists()) {
             return back()->with('error', 'NIK '.$data['nik'].' sudah dipakai anggota lain di poktan ini.');
         }
 
         // Cek duplikat NIK di poktan lain
         $dipakaiLain = PoktanAnggota::where('nik', $data['nik'])
-            ->where('poktan_id', '!=', $poktan->id)
+            ->where('poktan_id', '!=', $poktan->id_poktans)
             ->where('status', '!=', 'nonaktif')
             ->whereHas('poktan', fn ($q) => $q->whereIn('status', ['draft', 'diajukan', 'disetujui']))
             ->exists();
@@ -293,7 +293,7 @@ class PoktanController extends Controller
         }
 
         if ($data['jabatan'] === 'ketua' && $anggota->jabatan !== 'ketua') {
-            $ketuaLama = $poktan->anggota()->where('jabatan', 'ketua')->where('id', '!=', $anggota->id)->first();
+            $ketuaLama = $poktan->anggota()->where('jabatan', 'ketua')->where('id_poktan_anggotas', '!=', $anggota->id_poktan_anggotas)->first();
             if ($ketuaLama) {
                 $ketuaLama->update(['jabatan' => 'anggota']);
             }
@@ -324,7 +324,7 @@ class PoktanController extends Controller
     public function hapusAnggota(Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless(
-            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int) $poktan->id,
+            in_array($poktan->status, ['draft', 'diajukan'], true) && (int) $anggota->poktan_id === (int) $poktan->id_poktans,
             403
         );
 
@@ -344,7 +344,7 @@ class PoktanController extends Controller
 
     public function berkas(Poktan $poktan, PoktanAnggota $anggota, string $jenis)
     {
-        abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int) $poktan->id, 404);
+        abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int) $poktan->id_poktans, 404);
 
         $path = $anggota->{'file_'.$jenis};
         abort_unless($path && Storage::disk('local')->exists($path), 404);
@@ -361,7 +361,7 @@ class PoktanController extends Controller
             'draf' => $poktan->status !== 'disetujui',
         ])
             ->setPaper([0, 0, 609.45, 935.43])
-            ->stream('SK-Poktan-'.$poktan->id.'.pdf');
+            ->stream('SK-Poktan-'.$poktan->id_poktans.'.pdf');
     }
 
     private function muat(Poktan $poktan): void
@@ -398,7 +398,7 @@ class PoktanController extends Controller
 
         $nik = $aktif->pluck('nik')->filter()->all();
         $ganda = $nik
-            ? PoktanAnggota::whereIn('nik', $nik)->where('poktan_id', '!=', $poktan->id)
+            ? PoktanAnggota::whereIn('nik', $nik)->where('poktan_id', '!=', $poktan->id_poktans)
                 ->whereHas('poktan', fn ($q) => $q->where('status', 'disetujui'))->count()
             : 0;
 

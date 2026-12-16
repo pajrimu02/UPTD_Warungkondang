@@ -21,8 +21,8 @@ class DesaController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:desas,nama'],
-            'kode_desa' => ['nullable', 'string', 'max:20'],
+            'nama' => ['required', 'string', 'max:60', 'unique:desas,nama'],
+            'kode_desa' => ['nullable', 'string', 'max:20', 'unique:desas,kode_desa'],
             'luas_baku_sawah_ha' => ['required', 'numeric', 'min:0'],
         ]);
 
@@ -34,8 +34,8 @@ class DesaController extends Controller
     public function update(Request $request, Desa $desa): RedirectResponse
     {
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255', Rule::unique('desas', 'nama')->ignore($desa->id)],
-            'kode_desa' => ['nullable', 'string', 'max:20'],
+            'nama' => ['required', 'string', 'max:60', Rule::unique('desas', 'nama')->ignore($desa->id_desas, 'id_desas')],
+            'kode_desa' => ['nullable', 'string', 'max:20', Rule::unique('desas', 'kode_desa')->ignore($desa->id_desas, 'id_desas')],
             'luas_baku_sawah_ha' => ['required', 'numeric', 'min:0'],
         ]);
 

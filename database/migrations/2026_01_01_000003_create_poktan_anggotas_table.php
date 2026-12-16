@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('poktan_anggotas', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('poktan_id')->constrained('poktans')->cascadeOnDelete();
-            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->id('id_poktan_anggotas');
+            $table->foreignId('poktan_id')->constrained('poktans', 'id_poktans')->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained('users', 'id_users')->nullOnDelete();
 
             $table->string('nama', 100);
             $table->string('nik', 16)->nullable()->index();

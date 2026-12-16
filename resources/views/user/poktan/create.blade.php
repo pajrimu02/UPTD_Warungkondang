@@ -42,7 +42,7 @@
             <select name="desa_id" required class="{{ $inputClass }} bg-white">
                 <option value="">-- Pilih desa --</option>
                 @foreach ($desas as $d)
-                    <option value="{{ $d->id }}" @selected(old('desa_id') == $d->id)>
+                    <option value="{{ $d->id_desas }}" @selected(old('desa_id') == $d->id_desas)>
                         {{ $d->nama }}@if ($d->batasHa() !== null) (sisa {{ number_format($d->sisaHa(), 2, ',', '.') }} ha{{ $d->memakaiBatasBawaan() ? ', batas sementara' : '' }})@endif
                     </option>
                 @endforeach

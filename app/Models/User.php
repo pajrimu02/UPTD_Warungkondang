@@ -6,7 +6,6 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -14,6 +13,8 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $primaryKey = 'id_users';
 
     protected $fillable = [
         'name',
@@ -45,38 +46,27 @@ class User extends Authenticatable
 
     public function poktanAnggota(): HasOne
     {
-        return $this->hasOne(PoktanAnggota::class, 'user_id')
-            ->where('status', '!=', 'nonaktif')
-            ->latestOfMany();
-    }
-
-    public function poktan(): HasOneThrough
-    {
-        return $this->hasOneThrough(
-            Poktan::class,
-            PoktanAnggota::class,
-            'user_id',   // FK di tabel poktan_anggotas
-            'id',        // PK di tabel poktans
-            'id',        // PK di tabel users
-            'poktan_id'  // FK di tabel poktan_anggotas menuju poktans
-        )->where('poktan_anggotas.status', '!=', 'nonaktif');
+        return $this->hasOne(PoktanAnggota::class, 'user_id', 'id_users');
     }
 
     public function suratSolars(): HasMany
     {
-        return $this->hasMany(SuratSolar::class, 'user_id');
+        return $this->hasMany(SuratSolar::class, 'user_id', 'id_users');
     }
 
     public function suratPupuks(): HasMany
     {
-        return $this->hasMany(SuratPupuk::class, 'user_id');
+        return $this->hasMany(SuratPupuk::class, 'user_id', 'id_users');
     }
 
     public function poktanDisetujui(): ?Poktan
     {
-        $p = $this->poktan()->with('desa')->where('poktans.status', 'disetujui')->first();
+        $anggota = $this->poktanAnggota()
+            ->where('status', '!=', 'nonaktif')
+            ->with(['poktan' => fn ($q) => $q->with('desa')->where('status', 'disetujui')])
+            ->first();
 
-        return $p ?? $this->poktanPengelola();
+        return $anggota?->poktan ?? $this->poktanPengelola();
     }
 
     public function poktanPengelola(): ?Poktan
@@ -84,7 +74,7 @@ class User extends Authenticatable
         return Poktan::with('desa')
             ->where('status', 'disetujui')
             ->where(function ($q) {
-                $q->where('diajukan_oleh', $this->id);
+                $q->where('diajukan_oleh', $this->id_users);
                 if ($this->nik) {
                     $q->orWhereHas('anggota', fn ($a) => $a->where('jabatan', 'ketua')->where('nik', $this->nik));
                 }

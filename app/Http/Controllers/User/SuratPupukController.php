@@ -8,6 +8,7 @@ use App\Models\SuratPupuk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -40,7 +41,9 @@ class SuratPupukController extends Controller
     public function index(Request $request): View
     {
         $suratPupuks = SuratPupuk::withCount('items')
-            ->where('user_id', $request->user()->id)->latest()->paginate(10);
+            ->where('user_id', $request->user()->id_users)
+            ->latest()
+            ->paginate(10);
 
         return view('user.surat-pupuk.index', compact('suratPupuks'));
     }
@@ -78,7 +81,7 @@ class SuratPupukController extends Controller
         $anggotaMap = $poktan->anggota()
             ->where('status', '!=', 'nonaktif')
             ->get()
-            ->keyBy(fn ($a) => (string) $a->id);
+            ->keyBy(fn ($a) => (string) $a->id_poktan_anggotas);
 
         $items = collect($request->input('items', []))
             ->filter(fn ($row, $id) => ! empty($row['include']) && $anggotaMap->has((string) $id))
@@ -93,19 +96,19 @@ class SuratPupukController extends Controller
         $validPenyuluh = collect(config('uptd.penyuluh', []))->pluck('nama')->all();
         $kiosList = collect(config('kios_pupuk', []));
 
-        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
-            'nama_penyuluh' => ['required', 'string', 'max:255', Rule::in($validPenyuluh)],
+        $validator = Validator::make($request->all(), [
+            'nama_penyuluh' => ['required', 'string', 'max:100', Rule::in($validPenyuluh)],
             'kode_desa' => ['nullable', 'string', 'max:20'],
-            'kode_kios' => ['nullable', 'string', 'max:255'],
-            'nama_kios' => ['required', 'string', 'max:255', Rule::in($kiosList->pluck('nama')->all())],
-            'gapoktan' => ['nullable', 'string', 'max:255'],
+            'kode_kios' => ['nullable', 'string', 'max:30'],
+            'nama_kios' => ['required', 'string', 'max:100', Rule::in($kiosList->pluck('nama')->all())],
+            'gapoktan' => ['nullable', 'string', 'max:100'],
 
             'items' => ['required', 'array', 'min:1'],
-            'items.*.nama_petani' => ['required', 'string', 'max:255'],
+            'items.*.nama_petani' => ['required', 'string', 'max:100'],
             'items.*.nik' => ['required', 'digits:16'],
-            'items.*.tempat_lahir' => ['required', 'string', 'max:255'],
+            'items.*.tempat_lahir' => ['required', 'string', 'max:60'],
             'items.*.tanggal_lahir' => ['required', 'date', 'before:today'],
-            'items.*.nama_ibu_kandung' => ['required', 'string', 'max:255'],
+            'items.*.nama_ibu_kandung' => ['required', 'string', 'max:100'],
             'items.*.alamat' => ['required', 'string', 'max:500'],
             'items.*.subsektor' => ['required', 'in:Tanaman Pangan,Hortikultura,Perkebunan,Peternakan,Petambak'],
             'items.*.musim' => ['required', 'array', 'size:3'],
@@ -154,7 +157,7 @@ class SuratPupukController extends Controller
                         continue;
                     }
 
-                    $labelMusim = 'Musim Tanam ' . ($m + 1);
+                    $labelMusim = 'Musim Tanam '.($m + 1);
 
                     if ($komoditas === '') {
                         $v->errors()->add("items.$anggotaId.musim.$m.komoditas", "{$nama} ({$labelMusim}): Komoditas wajib diisi jika mengajukan pupuk.");
@@ -188,8 +191,8 @@ class SuratPupukController extends Controller
 
         $surat = DB::transaction(function () use ($data, $poktan, $request) {
             $surat = SuratPupuk::create([
-                'user_id' => $request->user()->id,
-                'poktan_id' => $poktan->id,
+                'user_id' => $request->user()->id_users,
+                'poktan_id' => $poktan->id_poktans,
                 'nama_penyuluh' => $data['nama_penyuluh'],
                 'kode_desa' => $data['kode_desa'] ?? null,
                 'kode_kios' => $data['kode_kios'] ?? null,
@@ -229,7 +232,7 @@ class SuratPupukController extends Controller
 
     public function show(SuratPupuk $surat_pupuk): View
     {
-        abort_unless($surat_pupuk->user_id === auth()->id(), 403);
+        abort_unless((int) $surat_pupuk->user_id === (int) auth()->id(), 403);
         $surat_pupuk->load('poktan', 'items');
 
         return view('user.surat-pupuk.show', ['data' => $surat_pupuk]);
@@ -237,7 +240,7 @@ class SuratPupukController extends Controller
 
     public function resmi(SuratPupuk $surat_pupuk): View
     {
-        abort_unless($surat_pupuk->user_id === auth()->id(), 403);
+        abort_unless((int) $surat_pupuk->user_id === (int) auth()->id(), 403);
         $surat_pupuk->load('disetujuiOleh');
 
         return view('user.surat-pupuk.resmi', ['data' => $surat_pupuk]);

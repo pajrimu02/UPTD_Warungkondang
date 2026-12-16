@@ -82,7 +82,7 @@ class SuratPupukController extends Controller
 
         return Pdf::loadView('pdf.surat-rekomendasi-pupuk', compact('suratPupuk'))
             ->setPaper(self::F4, 'landscape')
-            ->stream('Surat-Rekomendasi-Pupuk-'.$suratPupuk->id.'.pdf');
+            ->stream('Surat-Rekomendasi-Pupuk-'.$suratPupuk->id_surat_pupuks.'.pdf');
     }
 
     private function rekap(SuratPupuk $surat): array
@@ -131,7 +131,7 @@ class SuratPupukController extends Controller
         return Pdf::loadView('admin.surat-pupuk.lembar-kerja', [
             'suratPupuk' => $suratPupuk,
             'rekap' => $this->rekap($suratPupuk),
-        ])->setPaper('a4', 'landscape')->stream('Lembar-Kerja-Pupuk-'.$suratPupuk->id.'.pdf');
+        ])->setPaper('a4', 'landscape')->stream('Lembar-Kerja-Pupuk-'.$suratPupuk->id_surat_pupuks.'.pdf');
     }
 
     public function uploadSurat(Request $request, SuratPupuk $suratPupuk): RedirectResponse
@@ -146,7 +146,7 @@ class SuratPupukController extends Controller
 
         $suratPupuk->update([
             'file_surat_resmi' => $request->file('file_surat_resmi')->store('surat-resmi-pupuk', 'public'),
-            'ttd_kembali_at' => $suratPupuk->ttd_kembali_at ?? now(), // cadangan jika ketua tidak mengunggah sendiri
+            'ttd_kembali_at' => $suratPupuk->ttd_kembali_at ?? now(),
         ]);
 
         return redirect()->route('admin.surat-pupuk.kelola', $suratPupuk)

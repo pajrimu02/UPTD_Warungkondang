@@ -1,7 +1,5 @@
 <?php
 
-// app/Http/Controllers/Admin/SuratPengajuanController.php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;

@@ -22,7 +22,7 @@ class SuratSolarController extends Controller
     public function create(Request $request): View
     {
         $user = $request->user();
-        $poktan = $user->poktanDisetujui(); // opsional, boleh null
+        $poktan = $user->poktanDisetujui();
 
         $anggota = ($poktan && $user->nik)
             ? $poktan->anggota()->where('nik', $user->nik)->first()
@@ -47,30 +47,31 @@ class SuratSolarController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $poktan = $request->user()->poktanDisetujui();
+        $user = $request->user();
+        $poktan = $user->poktanDisetujui();
 
         $validated = $request->validate([
-            'nama_pemohon' => ['required', 'string', 'max:255'],
+            'nama_pemohon' => ['required', 'string', 'max:100'],
             'nik' => ['required', 'digits:16'],
             'alamat' => ['required', 'string', 'min:5', 'max:500'],
             'no_hp' => ['required', 'digits_between:10,15'],
 
             'status_konsumen' => ['required', Rule::in(array_keys(RegisteredUserController::KONSUMEN))],
-            'jenis_usaha' => ['required', 'string', 'max:255'],
+            'jenis_usaha' => ['required', 'string', 'max:100'],
             'nama_kapal' => [
                 'nullable',
                 Rule::requiredIf(fn () => in_array($request->input('status_konsumen'), ['usaha_perikanan', 'transportasi_motor_tempel'], true)),
                 'string',
-                'max:255',
+                'max:100',
             ],
 
-            'jenis_alat_mesin' => ['required', 'string', 'max:255'],
-            'jenis_alat_mesin_lainnya' => ['nullable', 'required_if:jenis_alat_mesin,lainnya', 'string', 'max:255'],
-            'fungsi_alat_mesin' => ['required', 'string', 'max:255'],
+            'jenis_alat_mesin' => ['required', 'string', 'max:80'],
+            'jenis_alat_mesin_lainnya' => ['nullable', 'required_if:jenis_alat_mesin,lainnya', 'string', 'max:80'],
+            'fungsi_alat_mesin' => ['required', 'string', 'max:150'],
             'jumlah_alat_mesin' => ['required', 'integer', 'min:1', 'max:100'],
-            'daya_alat_mesin' => ['nullable', 'string', 'max:100'],
-            'lama_penggunaan' => ['nullable', 'string', 'max:100'],
-            'lama_operasi' => ['nullable', 'string', 'max:100'],
+            'daya_alat_mesin' => ['nullable', 'string', 'max:30'],
+            'lama_penggunaan' => ['nullable', 'string', 'max:40'],
+            'lama_operasi' => ['nullable', 'string', 'max:40'],
             'usulan_volume_konsumsi' => ['required', 'numeric', 'min:1', 'max:10000'],
             'volume_periode' => ['required', 'in:minggu,bulan,tiga_bulan'],
             'estimasi_sisa_liter' => ['nullable', 'numeric', 'min:0', 'max:10000'],
@@ -117,11 +118,11 @@ class SuratSolarController extends Controller
             $validated[$field] = $request->file($field)->store('pengajuan-solar', 'public');
         }
 
-        $validated['user_id'] = $request->user()->id;
-        $validated['poktan_id'] = $poktan?->id;
+        $validated['user_id'] = $user->id_users;
+        $validated['poktan_id'] = $poktan?->id_poktans;
 
         $spk = SuratSolar::hitungSkorKelayakan(
-            $request->user()->id,
+            $user->id_users,
             [$validated['file_ktp'], $validated['file_sku'], $validated['file_foto_mesin']],
             $validated
         );
@@ -137,21 +138,22 @@ class SuratSolarController extends Controller
 
     public function show(SuratSolar $surat_solar): View
     {
-        abort_unless($surat_solar->user_id === auth()->id(), 403);
+        abort_unless((int) $surat_solar->user_id === (int) auth()->id(), 403);
 
         return view('user.surat-solar.show', ['data' => $surat_solar]);
     }
 
     public function resmi(SuratSolar $surat_solar): View
     {
-        abort_unless($surat_solar->user_id === auth()->id(), 403);
+        abort_unless((int) $surat_solar->user_id === (int) auth()->id(), 403);
 
         return view('user.surat-solar.resmi', ['data' => $surat_solar]);
     }
 
     public function quickStore(Request $request): RedirectResponse
     {
-        $terakhir = SuratSolar::where('user_id', $request->user()->id)->latest()->first();
+        $user = $request->user();
+        $terakhir = SuratSolar::where('user_id', $user->id_users)->latest()->first();
 
         if (! $terakhir) {
             return redirect()->route('user.surat-solar.create')
@@ -166,14 +168,10 @@ class SuratSolarController extends Controller
             'alamat_penyalur', 'alat_pembelian', 'berlaku_sampai',
         ]);
 
-        $spk = SuratSolar::hitungSkorKelayakan($request->user()->id, [
-            $terakhir->file_ktp, $terakhir->file_sku, $terakhir->file_foto_mesin,
-        ]);
-
-        $baru->poktan_id = $request->user()->poktanDisetujui()?->id;
+        $baru->poktan_id = $user->poktanDisetujui()?->id_poktans;
 
         $spk = SuratSolar::hitungSkorKelayakan(
-            $request->user()->id,
+            $user->id_users,
             [$terakhir->file_ktp, $terakhir->file_sku, $terakhir->file_foto_mesin],
             $baru->toArray()
         );

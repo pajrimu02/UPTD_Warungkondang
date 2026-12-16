@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SuratPupukItem extends Model
 {
+    protected $primaryKey = 'id_surat_pupuk_items';
+
     protected $fillable = [
         'surat_pupuk_id',
         'poktan_anggota_id',
@@ -30,11 +32,11 @@ class SuratPupukItem extends Model
 
     public function suratPupuk(): BelongsTo
     {
-        return $this->belongsTo(SuratPupuk::class, 'surat_pupuk_id');
+        return $this->belongsTo(SuratPupuk::class, 'surat_pupuk_id', 'id_surat_pupuks');
     }
 
     public function poktanAnggota(): BelongsTo
     {
-        return $this->belongsTo(PoktanAnggota::class, 'poktan_anggota_id');
+        return $this->belongsTo(PoktanAnggota::class, 'poktan_anggota_id', 'id_poktan_anggotas');
     }
 }

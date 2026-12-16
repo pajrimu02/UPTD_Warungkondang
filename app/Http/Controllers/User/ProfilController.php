@@ -39,8 +39,8 @@ class ProfilController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
-            'nik' => ['nullable', 'digits:16', Rule::unique('users', 'nik')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id_users, 'id_users')],
+            'nik' => ['nullable', 'digits:16', Rule::unique('users', 'nik')->ignore($user->id_users, 'id_users')],
             'no_hp' => ['nullable', 'string', 'max:15', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'konsumen_pengguna' => ['nullable', Rule::in(array_keys(RegisteredUserController::KONSUMEN))],

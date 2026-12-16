@@ -31,9 +31,9 @@ class ProfilAdminController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
-            'no_hp' => ['nullable', 'string', 'max:25'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id_users, 'id_users')],
+            'no_hp' => ['nullable', 'string', 'max:15'],
         ]);
 
         $user->update($validated);

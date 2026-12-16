@@ -75,31 +75,31 @@ class PoktanController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
-          'nama_kelompok' => [
-              'required', 'string', 'min:3', 'max:255',
-              Rule::unique('poktans', 'nama_kelompok')->where(fn ($q) => $q->whereIn('status', ['draft', 'diajukan', 'disetujui'])),
-          ],
-          'desa_id' => ['required', 'exists:desas,id'],
-          'alamat' => ['required', 'string', 'min:5', 'max:500'],
-      ], [
-          'nama_kelompok.required' => 'Nama Kelompok Tani wajib diisi.',
-          'nama_kelompok.min' => 'Nama Kelompok Tani minimal 3 karakter.',
-          'nama_kelompok.unique' => 'Nama Kelompok Tani sudah terdaftar atau sedang diajukan.',
-          'desa_id.required' => 'Pilih desa lokasi kelompok tani.',
-          'alamat.required' => 'Alamat sekretariat wajib diisi.',
-          'alamat.min' => 'Alamat sekretariat terlalu singkat.',
-      ]);
+            'nama_kelompok' => [
+                'required', 'string', 'min:3', 'max:100',
+                Rule::unique('poktans', 'nama_kelompok')->where(fn ($q) => $q->whereIn('status', ['draft', 'diajukan', 'disetujui'])),
+            ],
+            'desa_id' => ['required', 'exists:desas,id_desas'],
+            'alamat' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'nama_kelompok.required' => 'Nama Kelompok Tani wajib diisi.',
+            'nama_kelompok.min' => 'Nama Kelompok Tani minimal 3 karakter.',
+            'nama_kelompok.unique' => 'Nama Kelompok Tani sudah terdaftar atau sedang diajukan.',
+            'desa_id.required' => 'Pilih desa lokasi kelompok tani.',
+            'alamat.required' => 'Alamat sekretariat wajib diisi.',
+            'alamat.min' => 'Alamat sekretariat terlalu singkat.',
+        ]);
 
         $poktan = DB::transaction(function () use ($data, $user) {
             $poktan = Poktan::create($data + [
                 'status' => 'draft',
-                'diajukan_oleh' => $user->id,
+                'diajukan_oleh' => $user->id_users,
                 'jumlah_anggota' => 0,
                 'kode_undangan' => Poktan::buatKode(),
             ]);
 
             $poktan->anggota()->create([
-                'user_id' => $user->id,
+                'user_id' => $user->id_users,
                 'nama' => $user->name,
                 'nik' => $user->nik,
                 'no_hp' => $user->no_hp,
@@ -120,7 +120,7 @@ class PoktanController extends Controller
         $saya = $this->barisSaya($poktan);
         $isKetua = $this->adalahKetua($poktan);
 
-        abort_unless($saya || $isKetua || (int) $request->user()->poktan_id === (int) $poktan->id, 403);
+        abort_unless($saya || $isKetua, 403);
 
         if ($poktan->status === 'draft') {
             return redirect()->route($isKetua ? 'user.poktan.anggota' : 'user.poktan.isi', $poktan);
@@ -137,7 +137,7 @@ class PoktanController extends Controller
         $saya = $this->barisSaya($poktan);
         $isKetua = $this->adalahKetua($poktan);
 
-        abort_unless($saya || $isKetua || (int) $request->user()->poktan_id === (int) $poktan->id, 403);
+        abort_unless($saya || $isKetua, 403);
 
         if ($poktan->status === 'draft') {
             return redirect()->route($isKetua ? 'user.poktan.anggota' : 'user.poktan.isi', $poktan);
@@ -159,7 +159,7 @@ class PoktanController extends Controller
         $saya = $this->barisSaya($poktan);
         $isKetua = $this->adalahKetua($poktan);
 
-        abort_unless($saya || $isKetua || (int) $request->user()->poktan_id === (int) $poktan->id, 403);
+        abort_unless($saya || $isKetua, 403);
 
         if ($poktan->status === 'draft') {
             return redirect()->route($isKetua ? 'user.poktan.anggota' : 'user.poktan.isi', $poktan);
@@ -212,14 +212,14 @@ class PoktanController extends Controller
     public function jabatan(Request $request, Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless($this->adalahKetua($poktan) && $poktan->status === 'draft', 403);
-        abort_unless((int) $anggota->poktan_id === (int) $poktan->id && $anggota->jabatan !== 'ketua', 403);
+        abort_unless((int) $anggota->poktan_id === (int) $poktan->id_poktans && $anggota->jabatan !== 'ketua', 403);
 
         $jabatan = $request->validate([
             'jabatan' => ['required', 'in:sekretaris,bendahara,anggota'],
         ])['jabatan'];
 
         if ($jabatan !== 'anggota'
-            && $poktan->anggota()->where('jabatan', $jabatan)->where('id', '!=', $anggota->id)->exists()) {
+            && $poktan->anggota()->where('jabatan', $jabatan)->where('id_poktan_anggotas', '!=', $anggota->id_poktan_anggotas)->exists()) {
             return back()->with('error', 'Jabatan '.$jabatan.' sudah dipegang anggota lain.');
         }
 
@@ -231,7 +231,7 @@ class PoktanController extends Controller
     public function anggotaDestroy(Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless($this->adalahKetua($poktan) && $poktan->status === 'draft', 403);
-        abort_unless((int) $anggota->poktan_id === (int) $poktan->id && $anggota->jabatan !== 'ketua', 403);
+        abort_unless((int) $anggota->poktan_id === (int) $poktan->id_poktans && $anggota->jabatan !== 'ketua', 403);
 
         $nama = $anggota->nama;
         $this->hapusBerkas($anggota);
@@ -336,7 +336,7 @@ class PoktanController extends Controller
             }
 
             $p->anggota()->create([
-                'user_id' => $user->id,
+                'user_id' => $user->id_users,
                 'nama' => $user->name,
                 'nik' => $user->nik,
                 'no_hp' => $user->no_hp,
@@ -393,23 +393,7 @@ class PoktanController extends Controller
             'file_ktp' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'file_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'file_sppt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
-        ], [
-          'nama.required' => 'Nama lengkap wajib diisi.',
-          'nomor_kk.required' => 'Nomor KK wajib diisi.',
-          'nomor_kk.digits' => 'Nomor KK harus tepat 16 digit angka.',
-          'nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
-          'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
-          'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
-          'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
-          'no_hp.required' => 'Nomor HP/WA wajib diisi.',
-          'no_hp.digits_between' => 'Nomor HP/WA harus 10–15 digit angka tanpa spasi.',
-          'alamat.required' => 'Alamat lengkap wajib diisi.',
-          'luas_lahan_ha.required' => 'Luas lahan sawah sesuai SPPT wajib diisi.',
-          'luas_lahan_ha.min' => 'Luas lahan minimal 0,01 ha.',
-          'file_ktp.required' => 'Berkas KTP wajib diunggah.',
-          'file_kk.required' => 'Berkas Kartu Keluarga (KK) wajib diunggah.',
-          'file_sppt.required' => 'Berkas SPPT Sawah wajib diunggah.',
-      ]);
+        ]);
 
         $berkasTersimpan = false;
         foreach (['file_ktp', 'file_kk', 'file_sppt'] as $f) {
@@ -429,18 +413,29 @@ class PoktanController extends Controller
         $berkasWajib = fn (string $f) => [$saya->{$f} ? 'nullable' : 'required'];
 
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:100'],
             'nomor_kk' => ['required', 'digits:16'],
-            'nama_ibu_kandung' => ['required', 'string', 'max:255'],
-            'tempat_lahir' => ['required', 'string', 'max:255'],
+            'nama_ibu_kandung' => ['required', 'string', 'max:100'],
+            'tempat_lahir' => ['required', 'string', 'max:60'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
-            'no_hp' => ['required', 'string', 'max:20'],
+            'no_hp' => ['required', 'string', 'max:15'],
             'alamat' => ['required', 'string', 'max:500'],
             'luas_lahan_ha' => ['required', 'numeric', 'min:0.01', 'max:9999'],
             'file_ktp' => $berkasWajib('file_ktp'),
             'file_kk' => $berkasWajib('file_kk'),
             'file_sppt' => $berkasWajib('file_sppt'),
         ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nomor_kk.required' => 'Nomor KK wajib diisi.',
+            'nomor_kk.digits' => 'Nomor KK harus tepat 16 digit angka.',
+            'nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
+            'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'no_hp.required' => 'Nomor HP/WA wajib diisi.',
+            'alamat.required' => 'Alamat lengkap wajib diisi.',
+            'luas_lahan_ha.required' => 'Luas lahan sawah sesuai SPPT wajib diisi.',
+            'luas_lahan_ha.min' => 'Luas lahan minimal 0,01 ha.',
             'file_ktp.required' => 'Berkas KTP wajib diunggah.',
             'file_kk.required' => 'Berkas Kartu Keluarga (KK) wajib diunggah.',
             'file_sppt.required' => 'Berkas SPPT Sawah wajib diunggah.',
@@ -448,14 +443,16 @@ class PoktanController extends Controller
 
         $data['nik'] = $request->user()->nik;
 
-        $ganda = PoktanAnggota::where('nik', $data['nik'])
-            ->where('id', '!=', $saya->id)
-            ->where('status', '!=', 'nonaktif')
-            ->whereHas('poktan', fn ($q) => $q->whereIn('status', self::STATUS_TERIKAT))
-            ->exists();
+        if ($data['nik']) {
+            $ganda = PoktanAnggota::where('nik', $data['nik'])
+                ->where('id_poktan_anggotas', '!=', $saya->id_poktan_anggotas)
+                ->where('status', '!=', 'nonaktif')
+                ->whereHas('poktan', fn ($q) => $q->whereIn('status', self::STATUS_TERIKAT))
+                ->exists();
 
-        if ($ganda) {
-            return back()->withErrors(['nama' => 'NIK akun Anda sudah tercatat di poktan lain. Hubungi petugas UPTD.'])->withInput();
+            if ($ganda) {
+                return back()->withErrors(['nama' => 'NIK akun Anda sudah tercatat di poktan lain. Hubungi petugas UPTD.'])->withInput();
+            }
         }
 
         unset($data['file_ktp'], $data['file_kk'], $data['file_sppt']);
@@ -485,8 +482,8 @@ class PoktanController extends Controller
     {
         abort_unless(
             in_array($jenis, ['ktp', 'kk', 'sppt'], true)
-            && (int) $anggota->poktan_id === (int) $poktan->id
-            && (int) $anggota->user_id === (int) $request->user()->id,
+            && (int) $anggota->poktan_id === (int) $poktan->id_poktans
+            && (int) $anggota->user_id === (int) $request->user()->id_users,
             404
         );
 
@@ -510,31 +507,41 @@ class PoktanController extends Controller
 
     private function poktanSaya($user): ?Poktan
     {
-        $baris = PoktanAnggota::where('user_id', $user->id)
+        $baris = PoktanAnggota::where('user_id', $user->id_users)
+            ->where('status', '!=', 'nonaktif')
             ->whereHas('poktan', fn ($q) => $q->whereIn('status', self::STATUS_TERIKAT))
-            ->latest('id')->first();
+            ->latest('id_poktan_anggotas')
+            ->first();
 
         if ($baris) {
             return Poktan::with('desa')->find($baris->poktan_id);
         }
 
-        return $user->poktan_id ? Poktan::with('desa')->find($user->poktan_id) : null;
+        return Poktan::with('desa')
+            ->where('diajukan_oleh', $user->id_users)
+            ->whereIn('status', self::STATUS_TERIKAT)
+            ->latest('id_poktans')
+            ->first();
     }
 
     private function sudahTerikat($user): bool
     {
-        if ($user->poktan_id && Poktan::where('id', $user->poktan_id)->where('status', 'disetujui')->exists()) {
-            return true;
-        }
-
-        return PoktanAnggota::where(function ($q) use ($user) {
-            $q->where('user_id', $user->id);
+        $diAnggota = PoktanAnggota::where(function ($q) use ($user) {
+            $q->where('user_id', $user->id_users);
             if ($user->nik) {
                 $q->orWhere('nik', $user->nik);
             }
         })
             ->where('status', '!=', 'nonaktif')
             ->whereHas('poktan', fn ($q) => $q->whereIn('status', self::STATUS_TERIKAT))
+            ->exists();
+
+        if ($diAnggota) {
+            return true;
+        }
+
+        return Poktan::where('diajukan_oleh', $user->id_users)
+            ->whereIn('status', self::STATUS_TERIKAT)
             ->exists();
     }
 
@@ -599,7 +606,7 @@ class PoktanController extends Controller
             $alasan[] = 'Harus ada tepat 1 ketua.';
         }
 
-        $belum = $aktif->where('status', '!=', 'lengkap');
+        $belum = $aktif->whereNotIn('status', ['lengkap', 'aktif']);
         if ($belum->isNotEmpty()) {
             $alasan[] = 'Menunggu data lengkap dari: '.$belum->pluck('nama')->filter()->implode(', ').'.';
         }

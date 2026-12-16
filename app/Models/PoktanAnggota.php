@@ -10,6 +10,8 @@ class PoktanAnggota extends Model
 {
     protected $table = 'poktan_anggotas';
 
+    protected $primaryKey = 'id_poktan_anggotas';
+
     protected $fillable = [
         'poktan_id',
         'user_id',
@@ -41,16 +43,16 @@ class PoktanAnggota extends Model
 
     public function poktan(): BelongsTo
     {
-        return $this->belongsTo(Poktan::class, 'poktan_id');
+        return $this->belongsTo(Poktan::class, 'poktan_id', 'id_poktans');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id', 'id_users');
     }
 
     public function suratPupukItems(): HasMany
     {
-        return $this->hasMany(SuratPupukItem::class, 'poktan_anggota_id');
+        return $this->hasMany(SuratPupukItem::class, 'poktan_anggota_id', 'id_poktan_anggotas');
     }
 }

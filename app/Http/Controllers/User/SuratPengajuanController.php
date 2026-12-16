@@ -1,7 +1,5 @@
 <?php
 
-// app/Http/Controllers/User/SuratPengajuanController.php
-
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
@@ -18,10 +16,10 @@ class SuratPengajuanController extends Controller
 
         return view('user.surat-pengajuan.index', [
             'bolehPupuk' => $user->poktanPengelola() !== null,
-            'totalSolar' => SuratSolar::where('user_id', $user->id)->count(),
-            'totalPupuk' => SuratPupuk::where('user_id', $user->id)->count(),
-            'terakhirSolar' => SuratSolar::where('user_id', $user->id)->latest()->value('status'),
-            'terakhirPupuk' => SuratPupuk::where('user_id', $user->id)->latest()->value('status'),
+            'totalSolar' => SuratSolar::where('user_id', $user->id_users)->count(),
+            'totalPupuk' => SuratPupuk::where('user_id', $user->id_users)->count(),
+            'terakhirSolar' => SuratSolar::where('user_id', $user->id_users)->latest()->value('status'),
+            'terakhirPupuk' => SuratPupuk::where('user_id', $user->id_users)->latest()->value('status'),
         ]);
     }
 }

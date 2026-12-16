@@ -18,31 +18,40 @@
         $perluKapal = in_array(old('konsumen_pengguna'), ['usaha_perikanan', 'transportasi_motor_tempel'], true);
     @endphp
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+    <form id="form-register" method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 
         <div>
             <label for="name" class="block text-sm font-medium text-[#14231C]">Nama Lengkap *</label>
-            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus class="{{ $inputClass }}">
+            <input id="name" type="text" name="name" value="{{ old('name') }}" minlength="3" maxlength="100" required autofocus
+                   placeholder="Sesuai KTP" class="{{ $inputClass }}">
             @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <label for="nik" class="block text-sm font-medium text-[#14231C]">NIK (16 Digit) *</label>
-                <input id="nik" type="text" name="nik" maxlength="16" pattern="[0-9]{16}" title="NIK harus 16 digit angka" inputmode="numeric" value="{{ old('nik') }}" required class="{{ $inputClass }}">
+                <input id="nik" type="text" name="nik" maxlength="16" minlength="16" pattern="[0-9]{16}"
+                       title="NIK harus tepat 16 digit angka" inputmode="numeric" value="{{ old('nik') }}"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16)"
+                       placeholder="3203xxxxxxxxxxxx" required class="{{ $inputClass }}">
                 @error('nik') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="no_hp" class="block text-sm font-medium text-[#14231C]">No. HP/WA *</label>
-                <input id="no_hp" type="text" name="no_hp" placeholder="081234567890" value="{{ old('no_hp') }}" required class="{{ $inputClass }}">
+                <input id="no_hp" type="tel" name="no_hp" maxlength="15" pattern="^(\+62|62|0)8[0-9]{8,12}$"
+                       title="Gunakan format nomor HP Indonesia, misal 081234567890" inputmode="tel"
+                       placeholder="081234567890" value="{{ old('no_hp') }}"
+                       oninput="this.value = this.value.replace(/[^0-9+]/g, '').slice(0, 15)"
+                       required class="{{ $inputClass }}">
                 @error('no_hp') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
 
         <div>
             <label for="alamat" class="block text-sm font-medium text-[#14231C]">Alamat Lengkap *</label>
-            <textarea id="alamat" name="alamat" rows="2" required class="{{ $inputClass }}">{{ old('alamat') }}</textarea>
+            <textarea id="alamat" name="alamat" rows="2" minlength="5" maxlength="500"
+                      placeholder="Kp./Jl., RT/RW, Desa, Kecamatan" required class="{{ $inputClass }}">{{ old('alamat') }}</textarea>
             @error('alamat') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
@@ -60,19 +69,21 @@
 
         <div>
             <label for="jenis_usaha" class="block text-sm font-medium text-[#14231C]">Jenis Usaha *</label>
-            <input id="jenis_usaha" type="text" name="jenis_usaha" placeholder="mis. Petani padi, penggilingan gabah" value="{{ old('jenis_usaha') }}" required class="{{ $inputClass }}">
+            <input id="jenis_usaha" type="text" name="jenis_usaha" maxlength="100"
+                   placeholder="mis. Petani padi, penggilingan gabah" value="{{ old('jenis_usaha') }}" required class="{{ $inputClass }}">
             @error('jenis_usaha') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
         <div id="wrap_kapal" class="{{ $perluKapal ? '' : 'hidden' }}">
             <label for="nama_kapal" class="block text-sm font-medium text-[#14231C]">Nama Kapal * <span class="text-[#5C6B62] font-normal">(khusus perikanan / motor tempel)</span></label>
-            <input id="nama_kapal" type="text" name="nama_kapal" {{ $perluKapal ? 'required' : '' }} value="{{ old('nama_kapal') }}" class="{{ $inputClass }}">
+            <input id="nama_kapal" type="text" name="nama_kapal" maxlength="100" {{ $perluKapal ? 'required' : '' }} value="{{ old('nama_kapal') }}" class="{{ $inputClass }}">
             @error('nama_kapal') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label for="email" class="block text-sm font-medium text-[#14231C]">Email *</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required class="{{ $inputClass }}">
+            <input id="email" type="email" name="email" maxlength="100" value="{{ old('email') }}"
+                   placeholder="nama@email.com" required class="{{ $inputClass }}">
             @error('email') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
@@ -99,6 +110,7 @@
                         <i class="bi bi-eye"></i>
                     </button>
                 </div>
+                <p id="pw-match-msg" class="text-xs text-red-600 mt-1 hidden">Konfirmasi password belum sama.</p>
                 @error('password_confirmation') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -118,5 +130,22 @@
             input.type = isHidden ? 'text' : 'password';
             icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
         }
+
+        const pwInput = document.getElementById('password');
+        const pwConfirm = document.getElementById('password_confirmation');
+        const pwMsg = document.getElementById('pw-match-msg');
+
+        function cekKecocokanPassword() {
+            if (pwConfirm.value && pwInput.value !== pwConfirm.value) {
+                pwConfirm.setCustomValidity('Konfirmasi password tidak cocok.');
+                pwMsg.classList.remove('hidden');
+            } else {
+                pwConfirm.setCustomValidity('');
+                pwMsg.classList.add('hidden');
+            }
+        }
+
+        pwInput.addEventListener('input', cekKecocokanPassword);
+        pwConfirm.addEventListener('input', cekKecocokanPassword);
     </script>
 </x-guest-layout>
