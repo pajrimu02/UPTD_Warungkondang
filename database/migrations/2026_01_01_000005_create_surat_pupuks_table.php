@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('poktan_id')->constrained('poktans', 'id_poktans')->cascadeOnDelete();
             $table->foreignId('disetujui_oleh')->nullable()->constrained('users', 'id_users')->nullOnDelete();
 
-            $table->string('nama_penyuluh', 100);
+            $table->string('nama_penyuluh', 50)->nullable();
             $table->string('kode_desa', 20)->nullable();
             $table->string('kode_kios', 30)->nullable();
             $table->string('nama_kios', 100)->nullable();

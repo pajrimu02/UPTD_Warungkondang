@@ -20,11 +20,11 @@ return new class extends Migration
             $table->text('alamat');
             $table->string('no_hp', 15);
             $table->string('status_konsumen', 50);
-            $table->string('jenis_usaha', 100);
-            $table->string('nama_kapal', 100)->nullable();
+            $table->string('jenis_usaha', 50);
+            $table->string('nama_kapal', 50)->nullable();
 
             // Data alat/mesin
-            $table->string('jenis_alat_mesin', 80);
+            $table->string('jenis_alat_mesin', 50);
             $table->string('fungsi_alat_mesin', 150);
             $table->unsignedSmallInteger('jumlah_alat_mesin')->default(1);
             $table->string('daya_alat_mesin', 30)->nullable();
@@ -37,9 +37,9 @@ return new class extends Migration
             $table->decimal('estimasi_sisa_liter', 10, 2)->nullable();
 
             // Berkas
-            $table->string('file_ktp', 255);
-            $table->string('file_sku', 255);
-            $table->string('file_foto_mesin', 255);
+            $table->string('file_ktp', 150);
+            $table->string('file_sku', 150);
+            $table->string('file_foto_mesin', 150);
 
             // SPK SAW
             $table->unsignedTinyInteger('spk_skor')->nullable();

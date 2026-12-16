@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('surat_pupuk_id')->constrained('surat_pupuks', 'id_surat_pupuks')->cascadeOnDelete();
             $table->foreignId('poktan_anggota_id')->nullable()->constrained('poktan_anggotas', 'id_poktan_anggotas')->nullOnDelete();
 
-            $table->string('nama_petani', 100);
+            $table->string('nama_petani', 50);
             $table->string('nik', 16);
             $table->string('tempat_lahir', 60);
             $table->date('tanggal_lahir');

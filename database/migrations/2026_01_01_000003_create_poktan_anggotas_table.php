@@ -27,9 +27,9 @@ return new class extends Migration
             $table->enum('status', ['menunggu', 'lengkap', 'aktif', 'nonaktif'])->default('menunggu');
             $table->boolean('dibantu_petugas')->default(false);
 
-            $table->string('file_ktp', 255)->nullable();
-            $table->string('file_kk', 255)->nullable();
-            $table->string('file_sppt', 255)->nullable();
+            $table->string('file_ktp', 150)->nullable();
+            $table->string('file_kk', 150)->nullable();
+            $table->string('file_sppt', 150)->nullable();
             $table->timestamps();
 
             $table->unique(['poktan_id', 'nik']);
