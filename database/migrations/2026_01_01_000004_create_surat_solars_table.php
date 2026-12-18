@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('disetujui_oleh')->nullable()->constrained('users', 'id_users')->nullOnDelete();
 
             // Data pemohon
-            $table->string('nama_pemohon', 100);
+            $table->string('nama_pemohon', 50);
             $table->string('nik', 16);
             $table->text('alamat');
             $table->string('no_hp', 15);
@@ -45,11 +45,11 @@ return new class extends Migration
             $table->unsignedTinyInteger('spk_skor')->nullable();
             $table->string('spk_label', 25)->nullable();
 
-            // Status & hasil verifikasi admin
+            // Status & hasil verifikasi admin  
             $table->enum('status', ['diajukan', 'diproses', 'diterima', 'ditolak'])->default('diajukan');
             $table->text('catatan_admin')->nullable();
             $table->string('nomor_surat', 50)->nullable()->unique();
-            $table->string('file_surat_resmi', 255)->nullable();
+            $table->string('file_surat_resmi', 150)->nullable();
 
             $table->decimal('alokasi_volume', 10, 2)->nullable();
             $table->string('tempat_pengambilan', 120)->nullable();

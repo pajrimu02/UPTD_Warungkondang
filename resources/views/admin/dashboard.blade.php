@@ -30,7 +30,7 @@
 
         $pintas = [
             ['Pengajuan Solar', 'admin.surat-solar.index', 'bi-fuel-pump'],
-            ['Pengajuan Pupuk', 'admin.surat-pupuk.index', 'bi-flower2'],
+            ['Pengajuan Pupuk', 'admin.surat-pupuk.index', 'bi-flower3'],
             ['Verifikasi Poktan', 'admin.poktan.index', 'bi-diagram-3'], 
         ];
     @endphp
@@ -56,7 +56,7 @@
                 </p>
             </div>
  
-            <div class="grid grid-cols-3 gap-2.5 lg:w-[26rem]">
+            <div class="grid grid-cols-3 gap-2.5 lg:w-[30rem]">
                 @foreach ($pintas as [$teks, $rute, $ikon])
                     <a href="{{ route($rute) }}"
                        class="group flex flex-col gap-2 rounded-2xl bg-[#2A5A45] hover:bg-[#33694F] border border-white/10 px-4 py-3.5 transition">

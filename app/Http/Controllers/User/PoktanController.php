@@ -32,7 +32,7 @@ class PoktanController extends Controller
         return (int) config('uptd.min_anggota_poktan', 1);
     }
 
-    // ------------------------------------------------------------------ halaman utama
+    // halaman utama
 
     public function index(Request $request): View
     {
@@ -179,7 +179,7 @@ class PoktanController extends Controller
         ]);
     }
 
-    public function anggota(Request $request, Poktan $poktan): View|RedirectResponse
+    public function kelolaAnggotaPoktan(Request $request, Poktan $poktan): View|RedirectResponse
     {
         abort_unless($this->adalahKetua($poktan), 403);
 
@@ -209,7 +209,7 @@ class PoktanController extends Controller
         return back()->with('status', 'Kode undangan diganti. Kode lama tidak berlaku lagi.');
     }
 
-    public function jabatan(Request $request, Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
+    public function ubahJabatanAnggota(Request $request, Poktan $poktan, PoktanAnggota $anggota): RedirectResponse
     {
         abort_unless($this->adalahKetua($poktan) && $poktan->status === 'draft', 403);
         abort_unless((int) $anggota->poktan_id === (int) $poktan->id_poktans && $anggota->jabatan !== 'ketua', 403);
@@ -240,7 +240,7 @@ class PoktanController extends Controller
         return back()->with('status', $nama.' dikeluarkan dari poktan.');
     }
 
-    public function selesai(Poktan $poktan): RedirectResponse
+    public function ajukanPengukuhanPoktan(Poktan $poktan): RedirectResponse
     {
         abort_unless($this->adalahKetua($poktan) && $poktan->status === 'draft', 403);
 
@@ -266,7 +266,7 @@ class PoktanController extends Controller
             ->with('status', 'Pengajuan poktan terkirim. Menunggu verifikasi admin UPTD.');
     }
 
-    public function perbaiki(Poktan $poktan): RedirectResponse
+    public function bukaPerbaikanPoktan(Poktan $poktan): RedirectResponse
     {
         abort_unless($this->adalahKetua($poktan) && $poktan->status === 'ditolak', 403);
 
@@ -365,7 +365,7 @@ class PoktanController extends Controller
         return back();
     }
 
-    public function isi(Poktan $poktan): View|RedirectResponse
+    public function isiBiodataAnggota(Poktan $poktan): View|RedirectResponse
     {
         $saya = $this->barisSaya($poktan);
         abort_unless($saya, 403);
@@ -383,7 +383,7 @@ class PoktanController extends Controller
         ]);
     }
 
-    public function isiSimpan(Request $request, Poktan $poktan): RedirectResponse
+    public function simpanBiodataAnggota(Request $request, Poktan $poktan): RedirectResponse
     {
         $saya = $this->barisSaya($poktan);
         abort_unless($saya && $poktan->status === 'draft', 403);
@@ -478,7 +478,7 @@ class PoktanController extends Controller
         return redirect()->route('user.poktan')->with('status', 'Anda keluar dari poktan.');
     }
 
-    public function berkas(Request $request, Poktan $poktan, PoktanAnggota $anggota, string $jenis)
+    public function lihatBerkasAnggota(Request $request, Poktan $poktan, PoktanAnggota $anggota, string $jenis)
     {
         abort_unless(
             in_array($jenis, ['ktp', 'kk', 'sppt'], true)

@@ -98,7 +98,7 @@ class SuratSolarController extends Controller
         return redirect()->route('admin.surat-solar.kelola', $suratSolar)->with('success', $pesan);
     }
 
-    public function lembarKerja(SuratSolar $suratSolar)
+    public function cetakLembarKerja(SuratSolar $suratSolar)
     {
         $suratSolar->load('user', 'poktan');
 
@@ -126,7 +126,7 @@ class SuratSolarController extends Controller
             ->with('success', 'Scan surat berhasil diarsipkan.');
     }
 
-    public function kelola(SuratSolar $suratSolar): View
+    public function verifikasiSuratSolar(SuratSolar $suratSolar): View
     {
         $suratSolar->load('user', 'poktan', 'disetujuiOleh');
 
@@ -136,7 +136,7 @@ class SuratSolarController extends Controller
         ]);
     }
 
-    public function tahap(Request $request, SuratSolar $suratSolar): RedirectResponse
+    public function teruskanKePejabatTtd(Request $request, SuratSolar $suratSolar): RedirectResponse
     {
         $aksi = $request->validate([
             'aksi' => ['required', 'in:kirim_ketua,serahkan'],

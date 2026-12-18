@@ -238,7 +238,7 @@ class SuratPupukController extends Controller
         return view('user.surat-pupuk.show', ['data' => $surat_pupuk]);
     }
 
-    public function resmi(SuratPupuk $surat_pupuk): View
+    public function lihatSuratResmi(SuratPupuk $surat_pupuk): View
     {
         abort_unless((int) $surat_pupuk->user_id === (int) auth()->id(), 403);
         $surat_pupuk->load('disetujuiOleh');

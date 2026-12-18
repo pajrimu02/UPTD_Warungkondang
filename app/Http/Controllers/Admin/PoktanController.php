@@ -46,7 +46,7 @@ class PoktanController extends Controller
         ]);
     }
 
-    public function kelola(Poktan $poktan): View
+    public function verifikasiPoktan(Poktan $poktan): View
     {
         $this->muat($poktan);
         $aktif = $poktan->anggota->where('status', '!=', 'nonaktif');
@@ -127,7 +127,7 @@ class PoktanController extends Controller
     }
 
     /** Tahapan TTD SK Pengukuhan ke Kepala UPTD & Penerbitan ke Petani */
-    public function tahap(Request $request, Poktan $poktan): RedirectResponse
+    public function teruskanKePejabatTtd(Request $request, Poktan $poktan): RedirectResponse
     {
         abort_unless($poktan->status === 'disetujui', 403);
 
@@ -342,7 +342,7 @@ class PoktanController extends Controller
             ->with('success', 'Anggota "'.$nama.'" dihapus.');
     }
 
-    public function berkas(Poktan $poktan, PoktanAnggota $anggota, string $jenis)
+    public function lihatBerkasAnggota(Poktan $poktan, PoktanAnggota $anggota, string $jenis)
     {
         abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int) $poktan->id_poktans, 404);
 

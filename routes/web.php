@@ -79,25 +79,25 @@ Route::middleware(['auth', 'role:user'])->prefix('dashboard')->name('user.')->gr
     Route::post('/poktan/gabung/batal', [PoktanController::class, 'gabungBatal'])->name('poktan.gabung.batal');
     Route::get('/poktan/{poktan}/daftar-anggota', [PoktanController::class, 'daftarAnggota'])->whereNumber('poktan')->name('poktan.daftar-anggota');
     Route::get('/poktan/{poktan}', [PoktanController::class, 'show'])->whereNumber('poktan')->name('poktan.show');
-    Route::get('/poktan/{poktan}/anggota', [PoktanController::class, 'anggota'])->whereNumber('poktan')->name('poktan.anggota');
+    Route::get('/poktan/{poktan}/anggota', [PoktanController::class, 'kelolaAnggotaPoktan'])->whereNumber('poktan')->name('poktan.anggota');
     Route::post('/poktan/{poktan}/anggota', [PoktanController::class, 'anggotaStore'])->whereNumber('poktan')->name('poktan.anggota.store');
     Route::delete('/poktan/{poktan}/anggota/{anggota}', [PoktanController::class, 'anggotaDestroy'])->whereNumber(['poktan', 'anggota'])->name('poktan.anggota.destroy');
-    Route::patch('/poktan/{poktan}/anggota/{anggota}/jabatan', [PoktanController::class, 'jabatan'])->whereNumber(['poktan', 'anggota'])->name('poktan.jabatan');
-    Route::get('/poktan/{poktan}/anggota/{anggota}/berkas/{jenis}', [PoktanController::class, 'berkas'])->whereNumber(['poktan', 'anggota'])->name('poktan.berkas');
-    Route::get('/poktan/{poktan}/isi', [PoktanController::class, 'isi'])->whereNumber('poktan')->name('poktan.isi');
-    Route::put('/poktan/{poktan}/isi', [PoktanController::class, 'isiSimpan'])->whereNumber('poktan')->name('poktan.isi.simpan');
+    Route::patch('/poktan/{poktan}/anggota/{anggota}/jabatan', [PoktanController::class, 'ubahJabatanAnggota'])->whereNumber(['poktan', 'anggota'])->name('poktan.jabatan');
+    Route::get('/poktan/{poktan}/anggota/{anggota}/berkas/{jenis}', [PoktanController::class, 'lihatBerkasAnggota'])->whereNumber(['poktan', 'anggota'])->name('poktan.berkas');
+    Route::get('/poktan/{poktan}/isi', [PoktanController::class, 'isiBiodataAnggota'])->whereNumber('poktan')->name('poktan.isi');
+    Route::put('/poktan/{poktan}/isi', [PoktanController::class, 'simpanBiodataAnggota'])->whereNumber('poktan')->name('poktan.isi.simpan');
     Route::delete('/poktan/{poktan}/keluar', [PoktanController::class, 'keluar'])->whereNumber('poktan')->name('poktan.keluar');
     Route::post('/poktan/{poktan}/kode', [PoktanController::class, 'kodeBaru'])->whereNumber('poktan')->name('poktan.kode');
-    Route::post('/poktan/{poktan}/selesai', [PoktanController::class, 'selesai'])->whereNumber('poktan')->name('poktan.selesai');
-    Route::post('/poktan/{poktan}/perbaiki', [PoktanController::class, 'perbaiki'])->whereNumber('poktan')->name('poktan.perbaiki');
+    Route::post('/poktan/{poktan}/selesai', [PoktanController::class, 'ajukanPengukuhanPoktan'])->whereNumber('poktan')->name('poktan.selesai');
+    Route::post('/poktan/{poktan}/perbaiki', [PoktanController::class, 'bukaPerbaikanPoktan'])->whereNumber('poktan')->name('poktan.perbaiki');
 
     // Surat
     Route::get('/surat-pengajuan', [SuratPengajuanController::class, 'index'])->name('surat-pengajuan.index');
     Route::resource('surat-solar', SuratSolarController::class)->only(['index', 'create', 'store', 'show']);
-    Route::get('/surat-solar/{surat_solar}/resmi', [SuratSolarController::class, 'resmi'])->whereNumber('surat_solar')->name('surat-solar.resmi');
-    Route::post('/surat-solar-cepat', [SuratSolarController::class, 'quickStore'])->name('surat-solar.quick-store');
+    Route::get('/surat-solar/{surat_solar}/resmi', [SuratSolarController::class, 'lihatSuratResmi'])->whereNumber('surat_solar')->name('surat-solar.resmi');
+    Route::post('/surat-solar-cepat', [SuratSolarController::class, 'ajukanUlangSolar'])->name('surat-solar.quick-store');
     Route::resource('surat-pupuk', SuratPupukController::class)->only(['index', 'create', 'store', 'show']);
-    Route::get('/surat-pupuk/{surat_pupuk}/resmi', [SuratPupukController::class, 'resmi'])->whereNumber('surat_pupuk')->name('surat-pupuk.resmi');
+    Route::get('/surat-pupuk/{surat_pupuk}/resmi', [SuratPupukController::class, 'lihatSuratResmi'])->whereNumber('surat_pupuk')->name('surat-pupuk.resmi');
 
     // Profil & Kritik Saran
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
@@ -115,33 +115,33 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Surat Solar
     Route::get('/surat-solar', [AdminSuratSolarController::class, 'index'])->name('surat-solar.index');
     Route::get('/surat-solar/{suratSolar}', [AdminSuratSolarController::class, 'show'])->whereNumber('suratSolar')->name('surat-solar.show');
-    Route::get('/surat-solar/{suratSolar}/kelola', [AdminSuratSolarController::class, 'kelola'])->whereNumber('suratSolar')->name('surat-solar.kelola');
+    Route::get('/surat-solar/{suratSolar}/kelola', [AdminSuratSolarController::class, 'verifikasiSuratSolar'])->whereNumber('suratSolar')->name('surat-solar.kelola');
     Route::put('/surat-solar/{suratSolar}', [AdminSuratSolarController::class, 'update'])->whereNumber('suratSolar')->name('surat-solar.update');
-    Route::get('/surat-solar/{suratSolar}/lembar-kerja', [AdminSuratSolarController::class, 'lembarKerja'])->whereNumber('suratSolar')->name('surat-solar.lembar-kerja');
+    Route::get('/surat-solar/{suratSolar}/lembar-kerja', [AdminSuratSolarController::class, 'cetakLembarKerja'])->whereNumber('suratSolar')->name('surat-solar.lembar-kerja');
     Route::post('/surat-solar/{suratSolar}/upload-surat', [AdminSuratSolarController::class, 'uploadSurat'])->whereNumber('suratSolar')->name('surat-solar.upload-surat');
-    Route::post('/surat-solar/{suratSolar}/tahap', [AdminSuratSolarController::class, 'tahap'])->whereNumber('suratSolar')->name('surat-solar.tahap');
+    Route::post('/surat-solar/{suratSolar}/tahap', [AdminSuratSolarController::class, 'teruskanKePejabatTtd'])->whereNumber('suratSolar')->name('surat-solar.tahap');
     Route::delete('/surat-solar/{suratSolar}', [AdminSuratSolarController::class, 'destroy'])->whereNumber('suratSolar')->name('surat-solar.destroy');
 
     // Surat Pupuk
     Route::get('/surat-pupuk', [AdminSuratPupukController::class, 'index'])->name('surat-pupuk.index');
     Route::get('/surat-pupuk/{suratPupuk}', [AdminSuratPupukController::class, 'show'])->whereNumber('suratPupuk')->name('surat-pupuk.show');
-    Route::get('/surat-pupuk/{suratPupuk}/kelola', [AdminSuratPupukController::class, 'kelola'])->whereNumber('suratPupuk')->name('surat-pupuk.kelola');
+    Route::get('/surat-pupuk/{suratPupuk}/kelola', [AdminSuratPupukController::class, 'verifikasiSuratPupuk'])->whereNumber('suratPupuk')->name('surat-pupuk.kelola');
     Route::put('/surat-pupuk/{suratPupuk}', [AdminSuratPupukController::class, 'update'])->whereNumber('suratPupuk')->name('surat-pupuk.update');
-    Route::get('/surat-pupuk/{suratPupuk}/lembar-kerja', [AdminSuratPupukController::class, 'lembarKerja'])->whereNumber('suratPupuk')->name('surat-pupuk.lembar-kerja');
+    Route::get('/surat-pupuk/{suratPupuk}/lembar-kerja', [AdminSuratPupukController::class, 'cetakLembarKerja'])->whereNumber('suratPupuk')->name('surat-pupuk.lembar-kerja');
     Route::post('/surat-pupuk/{suratPupuk}/upload-surat', [AdminSuratPupukController::class, 'uploadSurat'])->whereNumber('suratPupuk')->name('surat-pupuk.upload-surat');
-    Route::post('/surat-pupuk/{suratPupuk}/tahap', [AdminSuratPupukController::class, 'tahap'])->whereNumber('suratPupuk')->name('surat-pupuk.tahap');
-    Route::get('/surat-pupuk/{suratPupuk}/surat', [AdminSuratPupukController::class, 'surat'])->whereNumber('suratPupuk')->name('surat-pupuk.surat');
+    Route::post('/surat-pupuk/{suratPupuk}/tahap', [AdminSuratPupukController::class, 'teruskanKePejabatTtd'])->whereNumber('suratPupuk')->name('surat-pupuk.tahap');
+    Route::get('/surat-pupuk/{suratPupuk}/surat', [AdminSuratPupukController::class, 'cetakSuratPupuk'])->whereNumber('suratPupuk')->name('surat-pupuk.surat');
     Route::delete('/surat-pupuk/{suratPupuk}', [AdminSuratPupukController::class, 'destroy'])->whereNumber('suratPupuk')->name('surat-pupuk.destroy');
 
     // Poktan
     Route::get('/poktan', [AdminPoktanController::class, 'index'])->name('poktan.index');
     Route::get('/poktan/{poktan}', [AdminPoktanController::class, 'show'])->whereNumber('poktan')->name('poktan.show');
-    Route::get('/poktan/{poktan}/kelola', [AdminPoktanController::class, 'kelola'])->whereNumber('poktan')->name('poktan.kelola');
+    Route::get('/poktan/{poktan}/kelola', [AdminPoktanController::class, 'verifikasiPoktan'])->whereNumber('poktan')->name('poktan.kelola');
     Route::put('/poktan/{poktan}', [AdminPoktanController::class, 'update'])->whereNumber('poktan')->name('poktan.update');
     Route::delete('/poktan/{poktan}', [AdminPoktanController::class, 'destroy'])->whereNumber('poktan')->name('poktan.destroy');
-    Route::post('/poktan/{poktan}/tahap', [AdminPoktanController::class, 'tahap'])->whereNumber('poktan')->name('poktan.tahap');
+    Route::post('/poktan/{poktan}/tahap', [AdminPoktanController::class, 'teruskanKePejabatTtd'])->whereNumber('poktan')->name('poktan.tahap');
     Route::get('/poktan/{poktan}/sk-preview', [AdminPoktanController::class, 'skPreview'])->whereNumber('poktan')->name('poktan.sk-preview');
-    Route::get('/poktan/{poktan}/anggota/{anggota}/berkas/{jenis}', [AdminPoktanController::class, 'berkas'])->whereNumber(['poktan', 'anggota'])->name('poktan.berkas');
+    Route::get('/poktan/{poktan}/anggota/{anggota}/berkas/{jenis}', [AdminPoktanController::class, 'lihatBerkasAnggota'])->whereNumber(['poktan', 'anggota'])->name('poktan.berkas');
     Route::post('/poktan/{poktan}/anggota', [AdminPoktanController::class, 'tambahAnggota'])->whereNumber('poktan')->name('poktan.anggota.store');
     Route::put('/poktan/{poktan}/anggota/{anggota}', [AdminPoktanController::class, 'updateAnggota'])->whereNumber(['poktan', 'anggota'])->name('poktan.anggota.update');
     Route::delete('/poktan/{poktan}/anggota/{anggota}', [AdminPoktanController::class, 'hapusAnggota'])->whereNumber(['poktan', 'anggota'])->name('poktan.anggota.destroy');
@@ -153,7 +153,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/petani/{user}/status', [AdminPetaniController::class, 'ubahStatus'])->whereNumber('user')->name('petani.status');
     Route::get('/petani/{user}/reset-password', [AdminPetaniController::class, 'formResetPassword'])->whereNumber('user')->name('petani.reset-password.form');
     Route::post('/petani/{user}/reset-password', [AdminPetaniController::class, 'resetPassword'])->whereNumber('user')->name('petani.reset-password');
-
 
     // Profil Admin
     Route::get('/profil', [ProfilAdminController::class, 'index'])->name('profil');
@@ -182,7 +181,6 @@ Route::middleware(['auth', 'role:ketua,kepala'])->prefix('ketua')->name('ketua.'
     Route::get('/profil/edit', [ProfilKetuaController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilKetuaController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilKetuaController::class, 'updatePassword'])->name('profil.password');
-    Route::get('/rekap', [KetuaSuratController::class, 'rekap'])->name('rekap');
     Route::get('/rekap/cetak-pdf', [KetuaSuratController::class, 'cetakPdf'])->name('rekap.cetak-pdf');
 });
 

@@ -13,12 +13,12 @@ return new class extends Migration
             $table->foreignId('poktan_id')->constrained('poktans', 'id_poktans')->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users', 'id_users')->nullOnDelete();
 
-            $table->string('nama', 100);
+            $table->string('nama', 50);
             $table->string('nik', 16)->nullable()->index();
             $table->string('nomor_kk', 16)->nullable();
-            $table->string('tempat_lahir', 60)->nullable();
+            $table->string('tempat_lahir', 30)->nullable();
             $table->date('tanggal_lahir')->nullable();
-            $table->string('nama_ibu_kandung', 100)->nullable();
+            $table->string('nama_ibu_kandung', 50)->nullable();
             $table->string('no_hp', 15)->nullable();
             $table->text('alamat')->nullable();
 

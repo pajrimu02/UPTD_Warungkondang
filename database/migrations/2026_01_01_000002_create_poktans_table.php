@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('disetujui_oleh')->nullable()->constrained('users', 'id_users')->nullOnDelete();
 
             $table->string('nama_kelompok', 100);
-            $table->string('nama_ketua', 100)->nullable();
+            $table->string('nama_ketua', 50)->nullable();
             $table->unsignedSmallInteger('jumlah_anggota')->default(0);
             $table->decimal('luas_lahan_ha', 10, 2)->default(0);
             $table->text('alamat')->nullable();

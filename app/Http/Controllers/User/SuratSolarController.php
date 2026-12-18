@@ -143,14 +143,14 @@ class SuratSolarController extends Controller
         return view('user.surat-solar.show', ['data' => $surat_solar]);
     }
 
-    public function resmi(SuratSolar $surat_solar): View
+    public function lihatSuratResmi(SuratSolar $surat_solar): View
     {
         abort_unless((int) $surat_solar->user_id === (int) auth()->id(), 403);
 
         return view('user.surat-solar.resmi', ['data' => $surat_solar]);
     }
 
-    public function quickStore(Request $request): RedirectResponse
+    public function ajukanUlangSolar(Request $request): RedirectResponse
     {
         $user = $request->user();
         $terakhir = SuratSolar::where('user_id', $user->id_users)->latest()->first();

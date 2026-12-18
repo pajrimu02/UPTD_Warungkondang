@@ -35,7 +35,7 @@ class SuratPupukController extends Controller
         ]);
     }
 
-    public function kelola(SuratPupuk $suratPupuk): View
+    public function verifikasiSuratPupuk(SuratPupuk $suratPupuk): View
     {
         $suratPupuk->load('user', 'poktan.desa', 'disetujuiOleh')->loadCount('items');
 
@@ -76,7 +76,7 @@ class SuratPupukController extends Controller
         return redirect()->route('admin.surat-pupuk.kelola', $suratPupuk)->with('success', $pesan);
     }
 
-    public function surat(SuratPupuk $suratPupuk)
+    public function cetakSuratPupuk(SuratPupuk $suratPupuk)
     {
         $suratPupuk->load('poktan.desa', 'items');
 
@@ -97,7 +97,7 @@ class SuratPupukController extends Controller
         return $rekap;
     }
 
-    public function tahap(Request $request, SuratPupuk $suratPupuk): RedirectResponse
+    public function teruskanKePejabatTtd(Request $request, SuratPupuk $suratPupuk): RedirectResponse
     {
         $aksi = $request->validate([
             'aksi' => ['required', 'in:kirim_ketua,serahkan'],
@@ -124,7 +124,7 @@ class SuratPupukController extends Controller
         return back()->with('success', 'Surat dikirim ke petani. Status pengajuan kini Diterima.');
     }
 
-    public function lembarKerja(SuratPupuk $suratPupuk)
+    public function cetakLembarKerja(SuratPupuk $suratPupuk)
     {
         $suratPupuk->load('user', 'poktan.desa', 'items');
 

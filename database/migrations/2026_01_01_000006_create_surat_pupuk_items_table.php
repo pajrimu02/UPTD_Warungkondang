@@ -15,9 +15,9 @@ return new class extends Migration
 
             $table->string('nama_petani', 50);
             $table->string('nik', 16);
-            $table->string('tempat_lahir', 60);
+            $table->string('tempat_lahir', 20);
             $table->date('tanggal_lahir');
-            $table->string('nama_ibu_kandung', 100);
+            $table->string('nama_ibu_kandung', 50);
             $table->text('alamat');
             $table->string('subsektor', 40);
             $table->json('musim');
