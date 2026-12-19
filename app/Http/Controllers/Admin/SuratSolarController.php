@@ -107,6 +107,34 @@ class SuratSolarController extends Controller
             ->stream('Surat-Rekomendasi-'.$suratSolar->id_surat_solars.'.pdf');
     }
 
+    public function lihatBerkasAnggota(SuratSolar $suratSolar, string $jenis)
+{
+    $petaKolom = [
+        'ktp' => ['file_ktp', 'KTP'],
+        'sku' => ['file_sku', 'SKU'],
+        'mesin' => ['file_foto_mesin', 'Foto_Mesin'],
+        'surat' => ['file_surat_resmi', 'Surat_Rekomendasi_Solar'],
+    ];
+
+    abort_unless(isset($petaKolom[$jenis]), 404);
+
+    [$kolom, $label] = $petaKolom[$jenis];
+    $path = $suratSolar->{$kolom};
+
+    abort_unless($path && Storage::disk('public')->exists($path), 404);
+
+    $fullPath = Storage::disk('public')->path($path);
+    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
+
+    $namaPemohon = \Illuminate\Support\Str::slug($suratSolar->nama_pemohon ?? $suratSolar->user->name ?? 'pemohon', '_');
+    $namaFile = $label.'_'.$namaPemohon.'.'.$ext;
+
+    return response()->file($fullPath, [
+        'Content-Disposition' => 'inline; filename="'.$namaFile.'"',
+    ]);
+}
+
+
     public function uploadSurat(Request $request, SuratSolar $suratSolar): RedirectResponse
     {
         $request->validate([

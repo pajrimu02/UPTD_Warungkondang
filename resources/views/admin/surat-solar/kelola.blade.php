@@ -271,15 +271,14 @@
                                 <a href="{{ asset('storage/'.$s->file_surat_resmi) }}" target="_blank" class="underline font-medium ml-1">Lihat scan</a>
                             @endif
                         </div>
-                        <form method="POST" action="{{ route('admin.surat-solar.tahap', $s) }}"
-                              data-judul="Kirim Surat ke Petani?"
-                              data-konfirmasi="Status pengajuan akan berubah menjadi Diterima dan petani dapat langsung mengunduh surat rekomendasi."
-                              data-tombol="Ya, Kirim ke Petani" data-tipe="normal">
-                            @csrf <input type="hidden" name="aksi" value="serahkan">
+                       <form method="POST" action="{{ route('admin.surat-solar.tahap', $s) }}">
+                            @csrf
+                            <input type="hidden" name="aksi" value="serahkan">
                             <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-6 py-2.5 rounded-full transition">
                                 <i class="bi bi-send-check"></i> Kirim ke Petani
                             </button>
                         </form>
+
                         <p class="text-xs text-[#5C6B62] mt-2">Setelah dikirim, status berubah menjadi Diterima dan petani bisa mengunduh surat.</p>
 
                         <details class="mt-4 text-sm">

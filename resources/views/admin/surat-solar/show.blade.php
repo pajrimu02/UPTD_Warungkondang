@@ -87,15 +87,22 @@
         <div>
             <p class="text-xs text-[#5C6B62] mb-2">Berkas Pendukung</p>
             <div class="flex flex-wrap gap-3">
-                @foreach (['file_ktp' => 'KTP', 'file_sku' => 'SKU', 'file_foto_mesin' => 'Foto Mesin'] as $field => $label)
+                @foreach ([
+                    'ktp' => ['file_ktp', 'KTP'],
+                    'sku' => ['file_sku', 'SKU'],
+                    'mesin' => ['file_foto_mesin', 'Foto Mesin'],
+                ] as $jenis => [$field, $label])
                     @if ($suratSolar->$field)
-                        <a href="{{ asset('storage/'.$suratSolar->$field) }}" target="_blank" class="flex items-center gap-1.5 text-sm text-[#1B4332] underline">
+                        <a href="{{ route('admin.surat-solar.berkas', [$suratSolar, $jenis]) }}"
+                        target="_blank"
+                        class="flex items-center gap-1.5 text-sm text-[#1B4332] underline">
                             <i class="bi bi-paperclip"></i>{{ $label }}
                         </a>
                     @endif
                 @endforeach
             </div>
         </div>
+
 
         @if ($suratSolar->nomor_surat || $suratSolar->catatan_admin)
             <hr class="border-[#E1DCC9]">

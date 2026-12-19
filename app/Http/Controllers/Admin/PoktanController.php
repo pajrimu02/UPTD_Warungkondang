@@ -343,14 +343,23 @@ class PoktanController extends Controller
     }
 
     public function lihatBerkasAnggota(Poktan $poktan, PoktanAnggota $anggota, string $jenis)
-    {
-        abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int) $poktan->id_poktans, 404);
+{
+    abort_unless(in_array($jenis, ['ktp', 'kk', 'sppt'], true) && (int) $anggota->poktan_id === (int) $poktan->id_poktans, 404);
 
-        $path = $anggota->{'file_'.$jenis};
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+    $path = $anggota->{'file_'.$jenis};
+    abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        return response()->file(Storage::disk('local')->path($path));
-    }
+    $fullPath = Storage::disk('local')->path($path);
+    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
+ 
+    $namaBersih = \Illuminate\Support\Str::slug($anggota->nama, '_');
+    $namaFile = strtoupper($jenis).'_'.$namaBersih.'.'.$ext;
+
+    return response()->file($fullPath, [
+        'Content-Disposition' => 'inline; filename="'.$namaFile.'"',
+    ]);
+}
+
 
     public function skPreview(Poktan $poktan)
     {

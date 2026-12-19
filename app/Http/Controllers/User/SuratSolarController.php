@@ -133,7 +133,7 @@ class SuratSolarController extends Controller
 
         SuratSolar::create($validated);
 
-        return redirect()->route('user.surat-solar.index')->with('status', 'Pengajuan surat rekomendasi BBM berhasil dikirim.');
+        return redirect()->route('user.surat-solar.index')->with('status', 'Pengajuan surat rekomendasi solar berhasil dikirim.');
     }
 
     public function show(SuratSolar $surat_solar): View

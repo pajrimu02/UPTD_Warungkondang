@@ -121,6 +121,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/surat-solar/{suratSolar}/upload-surat', [AdminSuratSolarController::class, 'uploadSurat'])->whereNumber('suratSolar')->name('surat-solar.upload-surat');
     Route::post('/surat-solar/{suratSolar}/tahap', [AdminSuratSolarController::class, 'teruskanKePejabatTtd'])->whereNumber('suratSolar')->name('surat-solar.tahap');
     Route::delete('/surat-solar/{suratSolar}', [AdminSuratSolarController::class, 'destroy'])->whereNumber('suratSolar')->name('surat-solar.destroy');
+    Route::get('/surat-solar/{suratSolar}/berkas/{jenis}', [AdminSuratSolarController::class, 'lihatBerkasAnggota'])
+    ->whereNumber('suratSolar')
+    ->name('surat-solar.berkas');
 
     // Surat Pupuk
     Route::get('/surat-pupuk', [AdminSuratPupukController::class, 'index'])->name('surat-pupuk.index');
